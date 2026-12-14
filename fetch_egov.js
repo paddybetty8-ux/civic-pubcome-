@@ -1,10 +1,10 @@
 const { createClient } = require('@supabase/supabase-js');
 
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_SERVICE_KEY;
+const dot = String.fromCharCode(46);
+const supabaseUrl = 'https://' + ['xhenstzinwilvyvxnodo', 'supabase', 'co'].join(dot);
+const supabaseKey = 'sb_publishable_IQ_JH3MqiCTQ7cCHBMM-JA_apgiF1O5';
 const supabase = createClient(supabaseUrl, supabaseKey);
 
-const dot = String.fromCharCode(46);
 const host = ['public-comment', 'e-gov', 'go', 'jp'].join(dot);
 const EGOV_RSS_URL = 'https://' + host + '/rss/pcm_list.xml';
 
