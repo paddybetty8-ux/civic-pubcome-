@@ -5,164 +5,207 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Philosophy = Innate Goodness</title>
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 700px; margin: 20px auto; padding: 0 15px; background: #f4f6f8; color: #333; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 720px; margin: 20px auto; padding: 0 15px; background: #f4f6f8; color: #222; }
   .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  h2 { font-size: 1.2rem; color: #222; margin: 0; }
-  .lang-btn { padding: 6px 12px; border: 1px solid #007bff; background: #fff; color: #007bff; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: bold; }
-  .lang-btn.active { background: #007bff; color: #fff; }
-  .philosophy-banner { background: #fff; padding: 12px 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #28a745; font-size: 0.88rem; line-height: 1.6; }
-  .demo-bar { background: #e6f4ea; border: 1px solid #34a853; padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .demo-bar span { font-size: 0.85rem; color: #137333; font-weight: bold; }
-  #demo-btn { background: #188038; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; white-space: nowrap; font-size: 0.85rem; }
-  #demo-btn:disabled { background: #94a3b8; }
-  #chat-box { background: #fff; height: 410px; overflow-y: auto; padding: 15px; border-radius: 8px; border: 1px solid #ddd; display: flex; flex-direction: column; gap: 10px; }
-  .msg { padding: 11px 15px; border-radius: 14px; max-width: 82%; line-height: 1.6; white-space: pre-wrap; animation: fadeIn 0.3s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-  .assistant { background: #eef2f5; color: #222; align-self: flex-start; }
-  .user { background: #007bff; color: #fff; align-self: flex-end; }
+  h2 { font-size: 1.15rem; margin: 0; }
+  .lang-btn { padding: 5px 12px; border: 1px solid #2563eb; background: #fff; color: #2563eb; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.85rem; }
+  .lang-btn.active { background: #2563eb; color: #fff; }
+  .banner { background: #fff; padding: 12px 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #16a34a; font-size: 0.88rem; line-height: 1.55; }
+  .hint-bar { background: #e0f2fe; border: 1px solid #7dd3fc; padding: 8px 12px; border-radius: 8px; margin-bottom: 10px; font-size: 0.82rem; color: #0369a1; font-weight: bold; }
+  #chat-box { background: #fff; height: 390px; overflow-y: auto; padding: 15px; border-radius: 8px; border: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 10px; }
+  .msg { padding: 11px 15px; border-radius: 14px; max-width: 82%; line-height: 1.55; white-space: pre-wrap; }
+  .assistant { background: #f1f5f9; color: #1e293b; align-self: flex-start; }
+  .user { background: #2563eb; color: #fff; align-self: flex-end; }
   .input-area { display: flex; gap: 8px; margin-top: 10px; }
-  textarea { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #ccc; resize: none; height: 54px; font-family: inherit; }
-  #send-btn { padding: 0 20px; background: #007bff; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
-  #auto-notice { display: none; margin-top: 12px; padding: 14px; background: #d4edda; color: #155724; border: 1px solid #c3e6cb; border-radius: 8px; text-align: center; font-weight: bold; }
+  textarea { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; resize: none; height: 52px; font-family: inherit; }
+  #send-btn { padding: 0 20px; background: #2563eb; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+  #consent-card { display: none; margin-top: 12px; padding: 14px; background: #fffbeb; border: 2px solid #f59e0b; border-radius: 10px; text-align: center; }
+  #consent-card p { margin: 0 0 10px 0; font-size: 0.9rem; color: #78350f; font-weight: bold; }
+  .go-btn { padding: 9px 18px; background: #16a34a; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-right: 8px; }
+  .stay-btn { padding: 9px 14px; background: #fff; color: #475569; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; }
 </style>
 </head>
 <body>
 
 <div class="header-row">
-  <h2 id="page-title">Project "Philosophy = Innate Goodness"</h2>
+  <h2>Project "Philosophy = Innate Goodness"</h2>
   <div>
-    <button id="btn-en" class="lang-btn active" onclick="setLanguage('en')">English</button>
-    <button id="btn-ja" class="lang-btn" onclick="setLanguage('ja')">日本語</button>
+    <button id="btn-en" class="lang-btn active" onclick="setLang('en')">English</button>
+    <button id="btn-ja" class="lang-btn" onclick="setLang('ja')">日本語</button>
   </div>
 </div>
 
-<div id="banner-text" class="philosophy-banner">
-  No legal jargon or political expertise required. Your feelings will never be judged.<br>
-  This is a "Safe Space to Pause" where we gently translate daily anxieties into your own civic words :)
-</div>
-
-<div class="demo-bar">
-  <span>🎬 Interactive Prototype (No API Key Required)</span>
-  <button id="demo-btn" onclick="runDemoFlow()">▶ 1-Click Auto Walkthrough</button>
-</div>
-
+<div id="banner" class="banner"></div>
+<div id="hint-bar" class="hint-bar"></div>
 <div id="chat-box"></div>
 
-<div id="auto-notice">
-  ✅ Dialogue summary complete! Redirecting to the Co-Editing Desk in 3 seconds...
+<div id="consent-card">
+  <p id="consent-msg"></p>
+  <button id="go-btn" class="go-btn" onclick="goDesk()"></button>
+  <button id="stay-btn" class="stay-btn" onclick="stayChat()"></button>
 </div>
 
 <div class="input-area">
-  <textarea id="user-input" placeholder="Type freely here (or click Auto Walkthrough above)..."></textarea>
-  <button id="send-btn" onclick="sendMessage()">Send</button>
+  <textarea id="user-input"></textarea>
+  <button id="send-btn" onclick="handleSend()"></button>
 </div>
 
 <script>
-let currentLang = "en";
-let stepIndex = 0;
+let lang = "en";
+let turn = 0;
+let done = false;
+let userLogs = { mood: "", pain: "", context: "", wish: "" };
 
-const SCRIPTED_REPLIES = {
-  en: [
-    "Hello and welcome to Project 'Philosophy = Innate Goodness'.\n///\nNo difficult words needed. First, how are you feeling today?",
-    "Thank you for sharing that honestly. Carrying daily pressure alone can feel exhausting.\n///\nWhat is the hardest challenge you are facing in your daily life or work right now?",
-    "When your foundation feels unstable, it's hard to even plan ahead.\n///\nLet's picture the moment you feel most anxious:\n///\n[Current Scene of Anxiety]\nSitting alone at night, looking at an uncertain schedule and calculating whether next month's rent and bills will be covered.\n///\nTo share voices from people in similar situations, may I ask your approximate age, work style, or household situation?",
-    "Thank you. People in similar circumstances (precarious work & single-person households) often share insights like this:\n///\n💬 \"I used to blame myself, until I realized this isn't personal failure—it's a structural gap in shift-cut compensation and housing safety nets.\"\n///\nWith this perspective, what kind of future scene would you like to draw instead?",
-    "[Draft Complete]\n[User Background] Young Adult / Irregular Employment / Single Household\n[Core Structural Issue] Sudden shift reductions and illness directly threaten housing stability due to gaps in social safety nets.\n[Conditional Policy Proposals]\n- Provided that marginalized non-regular workers and single-person households are not left behind\n- Furthermore, if burdensome paperwork and repeated office visits do not increase time costs"
-  ],
-  ja: [
-    "こんにちは！プロジェクト「哲学＝性善説」へようこそ。\n///\n難しい言葉は使わなくて大丈夫です。まずは気軽に教えてください。今日はどんな気分ですか？",
-    "毎日本当にお疲れさまです。ひとりで抱えていると心細くなりますよね。\n///\n今、生活や仕事の中で一番困っていることはなんですか？",
-    "生活の土台が不安定だと、安心して眠ることも難しいですよね。\n///\n一番不安に感じている場面を絵にしてみましょう。\n///\n【現在の不安の絵】\nシフトが空欄になったカレンダーと通帳を見ながら、ひとりで不安を抱えている部屋の風景が浮かびます。\n///\n同じような毎日を送っている人たちの声をお伝えできるので、差し支えない範囲であなたの【年齢・お仕事・暮らし向き】を教えてもらえますか？",
-    "教えてくれてありがとうございます。似た立場の人たちからは、こんな声や言葉が上がっていますよ。\n///\n💬「自分の努力不足だと思っていたけれど、実は『最低賃金と家賃補助のバランス』や『シフト減少時の休業補償』という社会の仕組みの問題だったと気づいた」\n///\nこのうえで、改めてどんな未来の絵を描きたいですか？",
-    "【パブコメ下書き完成】\n【利用者背景】20代・非正規雇用・単身世帯\n【困りごとの背景・問題意識の言葉】\nシフトの増減や体調不良がそのまま住居や生活の危機に直結しており、個人の努力だけでは補えない制度上のセーフティネット不足がある。\n【政府に求める条件・提案】\n・ただ、立場の弱い非正規雇用や単身世帯が取り残されない仕組みがあるなら\n・さらに、面倒な書類手続きや窓口に何度も通う時間コストが増えないなら"
-  ]
+const UI = {
+  en: {
+    banner: "No legal jargon or political expertise required. Your feelings are never judged.\nThis is a 'Safe Space to Pause' where any personal concern is gently translated into your own civic words.",
+    hint: "💡 Type ANY topic, feeling, or background freely—the system listens to your exact words and builds a tailored draft.",
+    ph: "Share freely in your own words...",
+    send: "Send",
+    q1: "Hello! Welcome to Project 'Philosophy = Innate Goodness'.\nNo difficult words needed—how are you feeling today, or what is on your mind?",
+    cMsg: "🌱 Your lived words are ready! Would you like to shape them into a public comment on the Co-Editing Desk?",
+    go: "Yes, let's write it →",
+    stay: "Keep talking here",
+    stayReply: "Take your time. Whenever you feel ready, click the green button above or reply 'Yes'."
+  },
+  ja: {
+    banner: "法律や政治の専門知識はいりません。どんな気持ちも否定されません。\n立ち止まって安心しながら、どんな日常のモヤモヤも「自分の言葉」へ育てる余白です。",
+    hint: "💡 どんな悩み・立場・テーマでも自由に入力できます。あなたの言葉を受け止めて対話と下書きを組み立てます。",
+    ph: "ここに自由な言葉でお返事ください...",
+    send: "送信",
+    q1: "こんにちは！プロジェクト「哲学＝性善説」へようこそ。\n難しい言葉はいりません。今日はどんな気分ですか？また、最近気になっていることはありますか？",
+    cMsg: "🌱 あなたの大切な言葉がまとまりました！一文添削デスクでパブコメを書いてみませんか？",
+    go: "はい、書いてみる →",
+    stay: "まだここで話す",
+    stayReply: "ゆっくりで大丈夫です。書いてみたくなったら上の緑のボタンを押すか「はい」と送ってください。"
+  }
 };
 
-async function addSplitMessages(fullText, sender, delayMs = 550) {
-  const parts = fullText.split("///").map(s => s.trim()).filter(s => s !== "");
-  const chatBox = document.getElementById("chat-box");
-  for (let i = 0; i < parts.length; i++) {
-    if (i > 0) await new Promise(r => setTimeout(r, delayMs));
-    const div = document.createElement("div");
-    div.className = "msg " + sender;
-    div.textContent = parts[i];
-    chatBox.appendChild(div);
-    chatBox.scrollTop = chatBox.scrollHeight;
-  }
+function setLang(l) {
+  lang = l;
+  turn = 0;
+  done = false;
+  userLogs = { mood: "", pain: "", context: "", wish: "" };
+  document.getElementById("btn-en").classList.toggle("active", l === "en");
+  document.getElementById("btn-ja").classList.toggle("active", l === "ja");
+  const u = UI[lang];
+  document.getElementById("banner").textContent = u.banner;
+  document.getElementById("hint-bar").textContent = u.hint;
+  document.getElementById("user-input").placeholder = u.ph;
+  document.getElementById("send-btn").textContent = u.send;
+  document.getElementById("consent-msg").textContent = u.cMsg;
+  document.getElementById("go-btn").textContent = u.go;
+  document.getElementById("stay-btn").textContent = u.stay;
+  document.getElementById("consent-card").style.display = "none";
+
+  const chat = document.getElementById("chat-box");
+  chat.innerHTML = "";
+  addMsg(u.q1, "assistant");
+  turn = 1;
 }
 
-function setLanguage(lang) {
-  currentLang = lang;
-  stepIndex = 0;
-  document.getElementById("btn-en").classList.toggle("active", lang === "en");
-  document.getElementById("btn-ja").classList.toggle("active", lang === "ja");
-  document.getElementById("chat-box").innerHTML = "";
-  addSplitMessages(SCRIPTED_REPLIES[lang][0], "assistant");
-  stepIndex = 1;
+function addMsg(txt, who) {
+  const chat = document.getElementById("chat-box");
+  const div = document.createElement("div");
+  div.className = "msg " + who;
+  div.textContent = txt;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
 }
 
-window.onload = function() { setLanguage("en"); };
-
-async function runDemoFlow() {
-  document.getElementById("demo-btn").disabled = true;
-  document.getElementById("send-btn").disabled = true;
-  document.getElementById("chat-box").innerHTML = "";
-
-  const userSamples = currentLang === "en" ? [
-    "Honestly, I feel anxious about the future while working part-time just to get by.",
-    "When my shifts get cut suddenly or I get sick, I worry I won't be able to pay rent.",
-    "I'm in my late 20s, working an irregular service job and living alone.",
-    "I want a society where people can rest when sick and plan ahead without fear of losing their home."
-  ] : [
-    "正直、毎日バイトだけで精一杯で、将来がちょっと不安です。",
-    "シフトが急に減らされると家賃が払えなくなるし、病気になっても休めないことです。",
-    "20代後半で、飲食店の非正規アルバイト、ひとり暮らしです。",
-    "体調を崩しても安心して休めて、生活の心配をせずに次のステップを考えられる未来がいいです。"
-  ];
-
-  const replies = SCRIPTED_REPLIES[currentLang];
-  await addSplitMessages(replies[0], "assistant", 500);
-
-  for (let i = 0; i < userSamples.length; i++) {
-    await new Promise(r => setTimeout(r, 800));
-    await addSplitMessages(userSamples[i], "user", 400);
-    await new Promise(r => setTimeout(r, 700));
-    await addSplitMessages(replies[i + 1], "assistant", 550);
+function matchPeerInsight(allText) {
+  const t = allText.toLowerCase();
+  if (/shift|rent|part-time|wage|job|money|pay|シフト|家賃|バイト|非正規|給料|お金|生活費/.test(t)) {
+    return lang === "en"
+      ? "💬 Peer insight (Precarious Work & Living): 'I used to blame myself, until I realized unstable shifts and housing costs are structural policy gaps—not personal failure.'"
+      : "💬 似た立場の仲間の声（非正規・生活不安）：「自分の努力不足だと思っていたけれど、実は不安定な働き方と住居保障の仕組みが足りていない社会の問題だったと気づいた」";
   }
-
-  finishAndRedirect(replies[replies.length - 1]);
+  if (/child|care|parent|elder|baby|time|family|育児|介護|子供|子ども|親|時間|保育|家族/.test(t)) {
+    return lang === "en"
+      ? "💬 Peer insight (Caregivers & Families): 'Support programs often fail families because they assume someone has free daytime hours to fill out endless paperwork.'"
+      : "💬 似た立場の仲間の声（育児・介護のケアラー）：「支援制度があっても、平日の昼間に役所へ行く時間や複雑な書類手続きが壁になって当事者が倒れてしまう」";
+  }
+  if (/language|foreign|english|visa|immigrant|culture|日本語|外国|英語|言葉|手続き|差別|ビザ/.test(t)) {
+    return lang === "en"
+      ? "💬 Peer insight (Multilingual Residents): 'Language differences should never exclude residents who live and contribute here from healthcare, housing, or civic voice.'"
+      : "💬 似た立場の仲間の声（多文化・言語の壁）：「言葉の違いや専門用語の壁によって、同じ地域に暮らす人が医療や支援、意見表明から取り残されるべきではない」";
+  }
+  if (/lonely|mental|stress|school|student|anxious|sleep|孤独|メンタル|学校|学生|不安|眠れない|うつ|しんどい/.test(t)) {
+    return lang === "en"
+      ? "💬 Peer insight (Youth & Mental Health): 'We need low-barrier, stigma-free spaces to ask for help early—before exhaustion turns into crisis.'"
+      : "💬 似た立場の仲間の声（若年層・孤立とメンタル）：「限界まで追い詰められる前の段階で、責められず匿名で安心してつながれる相談と生活支援が必要」";
+  }
+  return lang === "en"
+    ? `💬 Peer insight from our civic database: 'When everyday realities like "${userLogs.pain}" go unheard, it is because systems were designed without asking people on the ground.'`
+    : `💬 データベース内の共感の声：「『${userLogs.pain}』のような日々の切実な声が届かないのは、現場で暮らす当事者の視点なしにルールが作られているからです」`;
 }
 
 document.getElementById("user-input").addEventListener("keydown", function(e) {
-  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); }
 });
 
-async function sendMessage() {
-  const inputEl = document.getElementById("user-input");
-  const text = inputEl.value.trim();
-  if (!text) return;
+function handleSend() {
+  const inp = document.getElementById("user-input");
+  const txt = inp.value.trim();
+  if (!txt) return;
+  addMsg(txt, "user");
+  inp.value = "";
 
-  await addSplitMessages(text, "user");
-  inputEl.value = "";
-
-  const replies = SCRIPTED_REPLIES[currentLang];
-  const nextReply = replies[Math.min(stepIndex, replies.length - 1)];
-  stepIndex++;
-
-  await new Promise(r => setTimeout(r, 600));
-  await addSplitMessages(nextReply, "assistant", 550);
-
-  if (stepIndex >= replies.length) {
-    finishAndRedirect(nextReply);
+  if (done) {
+    if (/yes|ok|sure|write|go|はい|うん|書く|書いて|お願い/i.test(txt)) { goDesk(); return; }
+    setTimeout(() => addMsg(UI[lang].stayReply, "assistant"), 400);
+    return;
   }
+
+  setTimeout(() => {
+    if (turn === 1) {
+      userLogs.mood = txt;
+      const reply = lang === "en"
+        ? `Thank you for sharing "${txt}". Carrying that on your own takes energy.\nWhat is the hardest challenge or frustration you are facing in daily life right now?`
+        : `「${txt}」というお気持ちを教えてくれてありがとうございます。\n今、日々の暮らしや社会の中で、一番つらい・困っていると感じることは何ですか？`;
+      addMsg(reply, "assistant");
+      turn = 2;
+    } else if (turn === 2) {
+      userLogs.pain = txt;
+      const reply = lang === "en"
+        ? `I hear how heavy "${txt}" feels.\nLet's picture that moment together: dealing with "${txt}" alone while wondering if anyone in charge notices.\nTo connect you with similar voices, may I ask a little about your daily context (e.g., work, student, family, or local environment)?`
+        : `「${txt}」という状況は、ひとりで抱えるにはとても重たいですよね。\nその場面を絵にしてみると、「${txt}」という現実に直面しながら、誰にも届かないもどかしさを抱えている姿が浮かびます。\n似た立場の声をお見せするため、差し支えない範囲であなたの暮らしの背景（お仕事・学生・ご家族・地域など）を教えてもらえますか？`;
+      addMsg(reply, "assistant");
+      turn = 3;
+    } else if (turn === 3) {
+      userLogs.context = txt;
+      const peer = matchPeerInsight(`${userLogs.mood} ${userLogs.pain} ${userLogs.context}`);
+      const reply = lang === "en"
+        ? `Thank you (${txt}). Here is a voice from people facing similar realities:\n\n${peer}\n\nWith this perspective, what kind of future or change would you wish to see?`
+        : `教えてくれてありがとうございます（${txt}）。似た状況にある人たちからは、こんな声が届いています：\n\n${peer}\n\nこのうえで、どんな未来や仕組みになってほしいと願いますか？`;
+      addMsg(reply, "assistant");
+      turn = 4;
+    } else {
+      userLogs.wish = txt;
+      const draft = lang === "en"
+        ? `[Personal Dialogue Summary]\n• Context: ${userLogs.context}\n• Lived Challenge: ${userLogs.pain}\n• Desired Future: ${userLogs.wish}`
+        : `【対話から生まれたあなたの言葉】\n・背景・立場：${userLogs.context}\n・日々の課題：${userLogs.pain}\n・願う未来：${userLogs.wish}`;
+      addMsg(draft, "assistant");
+      done = true;
+      localStorage.setItem("pubcome_custom_logs", JSON.stringify(userLogs));
+      localStorage.setItem("pubcome_lang", lang);
+      document.getElementById("consent-card").style.display = "block";
+    }
+  }, 450);
 }
 
-function finishAndRedirect(finalDraft) {
-  localStorage.setItem("pubcome_demo_mode", "true");
-  localStorage.setItem("pubcome_draft", finalDraft);
-  document.getElementById("auto-notice").style.display = "block";
-  setTimeout(() => { window.location.href = "desk.html"; }, 3000);
+function stayChat() {
+  document.getElementById("consent-card").style.display = "none";
+  addMsg(UI[lang].stayReply, "assistant");
 }
+
+function goDesk() {
+  localStorage.setItem("pubcome_custom_logs", JSON.stringify(userLogs));
+  localStorage.setItem("pubcome_lang", lang);
+  window.location.href = "desk.html";
+}
+
+window.onload = () => setLang("en");
 </script>
 </body>
 </html>
