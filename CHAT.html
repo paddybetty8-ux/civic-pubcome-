@@ -113,6 +113,11 @@ function addMsg(txt, who) {
   chat.scrollTop = chat.scrollHeight;
 }
 
+
+function isExclusionary(text) {
+  return /too many|get rid of|kick out|go back|foreigners are|immigrants are|hate |blame |多すぎる|出ていけ|追い出せ|のせいで|邪魔|嫌い/i.test(text);
+}
+
 function matchPeerInsight(allText) {
   const t = allText.toLowerCase();
   if (/shift|rent|part-time|wage|job|money|pay|シフト|家賃|バイト|非正規|給料|お金|生活費/.test(t)) {
@@ -143,6 +148,73 @@ function matchPeerInsight(allText) {
 document.getElementById("user-input").addEventListener("keydown", function(e) {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); }
 });
+
+function handleSend() {
+  const inp = document.getElementById("user-input");
+  const txt = inp.value.trim();
+  if (!txt) return;
+  addMsg(txt, "user");
+  inp.value = "";
+
+  if (done) {
+    if (/yes|ok|sure|write|go|はい|うん|書く|書いて|お願い/i.test(txt)) { goDesk(); return; }
+    setTimeout(() => addMsg(UI[lang].stayReply, "assistant"), 400);
+    return;
+  }
+
+  setTimeout(() => {
+    if (turn === 1) {
+      userLogs.mood = txt;
+      const reply = lang === "en"
+        ? `Thank you for sharing "${txt}". Carrying that on your own takes energy.\nWhat is the hardest challenge or frustration you are facing in daily life right now?`
+        : `「${txt}」というお気持ちを教えてくれてありがとうございます。\n今、日々の暮らしや社会の中で、一番つらい・困っていると感じることは何ですか？`;
+      addMsg(reply, "assistant");
+      turn = 2;
+    } else if (turn === 2) {
+      userLogs.pain = txt;
+      const reply = isExclusionary(txt)
+        ? (lang === "en"
+            ? "It sounds like you are feeling real pressure in your daily life.\nInstead of focusing on a specific group of people, let's check how things are going with the people around you—in your neighborhood, workplace, or family. What kind of support or connection do you currently have around you?"
+            : "日々の生活の中で強いプレッシャーや不安を感じていらっしゃるのですね。\n特定の属性や人たちに目を向ける前に、今あなたの身近にいる周囲の人（職場・地域・家族など）との関係や、普段どんな支えや会話があるかを教えてもらえますか？")
+        : (lang === "en"
+            ? `I hear how heavy "${txt}" feels.\nLet's picture that moment together: dealing with "${txt}" alone while wondering if anyone in charge notices.\nTo connect you with similar voices, may I ask a little about your daily context (e.g., work, student, family, or local environment)?`
+            : `「${txt}」という状況は、ひとりで抱えるにはとても重たいですよね。\nその場面を絵にしてみると、「${txt}」という現実に直面しながら、誰にも届かないもどかしさを抱えている姿が浮かびます。\n似た立場の声をお見せするため、差し支えない範囲であなたの暮らしの背景（お仕事・学生・ご家族・地域など）を教えてもらえますか？`);
+      addMsg(reply, "assistant");
+      turn = 3;
+    } else if (turn === 3) {
+      userLogs.context = txt;
+      const combined = `${userLogs.mood} ${userLogs.pain} ${userLogs.context}`;
+      if (isExclusionary(combined)) {
+        const reply = lang === "en"
+          ? "Thank you for sharing about your surroundings. Often, when our own daily life or community feels strained, it's a sign that local public services or shared support systems need strengthening—not blaming neighbors.\n\nFocusing on your own daily life and community, what kind of constructive system or environment would help everyone live with peace of mind?"
+          : "周囲との関係や日々の状況を教えてくれてありがとうございます。暮らしや地域に余裕がなくなっているときは、誰かを責めることではなく、地域の公共サービスや支え合いの仕組みそのものを整えるサインでもあります。\n\n特定の誰かを排除するのではなく、あなた自身と周囲の人が安心して暮らすために、どんな仕組みや環境があればよいと思いますか？";
+        addMsg(reply, "assistant");
+      } else {
+        const peer = matchPeerInsight(combined);
+        const reply = lang === "en"
+          ? `Thank you (${txt}). Here is a voice from people facing similar realities:\n\n${peer}\n\nWith this perspective, what kind of future or change would you wish to see?`
+          : `教えてくれてありがとうございます（${txt}）。似た状況にある人たちからは、こんな声が届いています：\n\n${peer}\n\nこのうえで、どんな未来や仕組みになってほしいと願いますか？`;
+        addMsg(reply, "assistant");
+      }
+      turn = 4;
+    } else {
+      userLogs.wish = txt;
+      const safePain = isExclusionary(userLogs.pain)
+        ? (lang === "en" ? "Strain in daily living conditions and local community support" : "日々の生活余裕と地域の支え合い体制の不足")
+        : userLogs.pain;
+      userLogs.pain = safePain;
+      const draft = lang === "en"
+        ? `[Personal Dialogue Summary]\n• Context: ${userLogs.context}\n• Core Structural Issue: ${safePain}\n• Constructive Future Wish: ${userLogs.wish}`
+        : `【対話から生まれたあなたの言葉】\n・背景・立場：${userLogs.context}\n・構造的な課題：${safePain}\n・建設的な未来の願い：${userLogs.wish}`;
+      addMsg(draft, "assistant");
+      done = true;
+      localStorage.setItem("pubcome_custom_logs", JSON.stringify(userLogs));
+      localStorage.setItem("pubcome_lang", lang);
+      document.getElementById("consent-card").style.display = "block";
+    }
+  }, 450);
+}
+
 
 function handleSend() {
   const inp = document.getElementById("user-input");
