@@ -1,18 +1,20 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>哲学＝性善説</title>
+<title>Philosophy = Innate Goodness</title>
 <style>
-  body { font-family: sans-serif; max-width: 700px; margin: 20px auto; padding: 0 15px; background: #f4f6f8; color: #333; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 700px; margin: 20px auto; padding: 0 15px; background: #f4f6f8; color: #333; }
   .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   h2 { font-size: 1.2rem; color: #222; margin: 0; }
   .lang-btn { padding: 6px 12px; border: 1px solid #007bff; background: #fff; color: #007bff; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: bold; }
   .lang-btn.active { background: #007bff; color: #fff; }
   .philosophy-banner { background: #fff; padding: 12px 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid #28a745; font-size: 0.88rem; line-height: 1.6; }
-  .api-box { background: #fff; padding: 10px 12px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #ddd; }
-  .api-box input { width: 100%; padding: 8px; box-sizing: border-box; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px; }
+  .demo-bar { background: #e6f4ea; border: 1px solid #34a853; padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .demo-bar span { font-size: 0.85rem; color: #137333; font-weight: bold; }
+  #demo-btn { background: #188038; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; white-space: nowrap; font-size: 0.85rem; }
+  #demo-btn:disabled { background: #94a3b8; }
   #chat-box { background: #fff; height: 410px; overflow-y: auto; padding: 15px; border-radius: 8px; border: 1px solid #ddd; display: flex; flex-direction: column; gap: 10px; }
   .msg { padding: 11px 15px; border-radius: 14px; max-width: 82%; line-height: 1.6; white-space: pre-wrap; animation: fadeIn 0.3s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
@@ -21,121 +23,66 @@
   .input-area { display: flex; gap: 8px; margin-top: 10px; }
   textarea { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #ccc; resize: none; height: 54px; font-family: inherit; }
   #send-btn { padding: 0 20px; background: #007bff; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
-  #send-btn:disabled { background: #aaa; }
   #auto-notice { display: none; margin-top: 12px; padding: 14px; background: #d4edda; color: #155724; border: 1px solid #c3e6cb; border-radius: 8px; text-align: center; font-weight: bold; }
 </style>
 </head>
 <body>
 
 <div class="header-row">
-  <h2 id="page-title">プロジェクト「哲学＝性善説」</h2>
+  <h2 id="page-title">Project "Philosophy = Innate Goodness"</h2>
   <div>
-    <button id="btn-ja" class="lang-btn active" onclick="setLanguage('ja')">日本語</button>
-    <button id="btn-en" class="lang-btn" onclick="setLanguage('en')">English</button>
+    <button id="btn-en" class="lang-btn active" onclick="setLanguage('en')">English</button>
+    <button id="btn-ja" class="lang-btn" onclick="setLanguage('ja')">日本語</button>
   </div>
 </div>
 
 <div id="banner-text" class="philosophy-banner">
-  私たちは、あなたの政治的イデオロギーを変えたり、ジャッジするのではありません。<br>
-  一旦落ち着いて、あなたの意見を様々な角度から検証し、パブリックオピニオンとして回答する前に自ら見つめ直す機会として捉えてね：）<br>
-  同時にあなたが困っていることを政府が知れたら嬉しいな。
+  No legal jargon or political expertise required. Your feelings will never be judged.<br>
+  This is a "Safe Space to Pause" where we gently translate daily anxieties into your own civic words :)
 </div>
 
-<div class="api-box">
-  <label id="api-label" style="font-size: 0.85rem; color: #555;">Google Gemini APIキーを入力してください：</label>
-  <input type="password" id="api-key" placeholder="APIキーを貼り付け...">
+<div class="demo-bar">
+  <span>🎬 Interactive Prototype (No API Key Required)</span>
+  <button id="demo-btn" onclick="runDemoFlow()">▶ 1-Click Auto Walkthrough</button>
 </div>
 
 <div id="chat-box"></div>
 
 <div id="auto-notice">
-  ✅ あなたの声と背景を蓄積し、下書きをコピーしました！3秒後に「一文添削デスク」へ移動します...
+  ✅ Dialogue summary complete! Redirecting to the Co-Editing Desk in 3 seconds...
 </div>
 
 <div class="input-area">
-  <textarea id="user-input" placeholder="ここに入力してください...（Shift+Enterで改行）"></textarea>
-  <button id="send-btn" onclick="sendMessage()">送信</button>
+  <textarea id="user-input" placeholder="Type freely here (or click Auto Walkthrough above)..."></textarea>
+  <button id="send-btn" onclick="sendMessage()">Send</button>
 </div>
 
 <script>
-// 初期サンプルデータ＋これまでの利用者データの読み込み・蓄積
-const SEED_VOICES = [
-  { profile: "20代・女性・非正規雇用・地方在住", voice: "給料が上がらず将来が見えないけれど、自分の努力不足だと思い込んで声を上げられなかった。でも『最低賃金と家賃補助のバランス』という制度の課題だと気づいた。" },
-  { profile: "30代・外国ルーツ・会社員・子育て中", voice: "役所や学校の書類が日本語だけで毎回不安になる。『多言語対応とやさしい日本語での案内義務化』を求めればいいと知って言葉にできた。" },
-  { profile: "40代・男性・介護離職経験・単身世帯", voice: "家族のケアで働けなくなると孤立しやすい。『ケアラー支援と柔軟な就労制度』という言葉を使うことで、個人の我慢ではなく社会の仕組みとして提案できた。" }
-];
+let currentLang = "en";
+let stepIndex = 0;
 
-function getStoredVoices() {
-  const saved = localStorage.getItem("pubcome_user_voices");
-  if (!saved) {
-    localStorage.setItem("pubcome_user_voices", JSON.stringify(SEED_VOICES));
-    return SEED_VOICES;
-  }
-  return JSON.parse(saved);
-}
-
-function saveNewVoice(profile, voice) {
-  const list = getStoredVoices();
-  list.push({ profile: profile, voice: voice, date: new Date().toLocaleDateString() });
-  localStorage.setItem("pubcome_user_voices", JSON.stringify(list));
-}
-
-const FIRST_MESSAGES = {
-  ja: "こんにちは！プロジェクト「哲学＝性善説」へようこそ。\n///\nまずは気軽に教えてください。今日はどうですか？（今の気分や感情など、どんなことでも大丈夫です）",
-  en: "Hello and welcome to Project 'Philosophy = Innate Goodness'.\n///\nFirst, how are you doing today? Feel free to share whatever feelings or mood you're experiencing right now."
+const SCRIPTED_REPLIES = {
+  en: [
+    "Hello and welcome to Project 'Philosophy = Innate Goodness'.\n///\nNo difficult words needed. First, how are you feeling today?",
+    "Thank you for sharing that honestly. Carrying daily pressure alone can feel exhausting.\n///\nWhat is the hardest challenge you are facing in your daily life or work right now?",
+    "When your foundation feels unstable, it's hard to even plan ahead.\n///\nLet's picture the moment you feel most anxious:\n///\n[Current Scene of Anxiety]\nSitting alone at night, looking at an uncertain schedule and calculating whether next month's rent and bills will be covered.\n///\nTo share voices from people in similar situations, may I ask your approximate age, work style, or household situation?",
+    "Thank you. People in similar circumstances (precarious work & single-person households) often share insights like this:\n///\n💬 \"I used to blame myself, until I realized this isn't personal failure—it's a structural gap in shift-cut compensation and housing safety nets.\"\n///\nWith this perspective, what kind of future scene would you like to draw instead?",
+    "[Draft Complete]\n[User Background] Young Adult / Irregular Employment / Single Household\n[Core Structural Issue] Sudden shift reductions and illness directly threaten housing stability due to gaps in social safety nets.\n[Conditional Policy Proposals]\n- Provided that marginalized non-regular workers and single-person households are not left behind\n- Furthermore, if burdensome paperwork and repeated office visits do not increase time costs"
+  ],
+  ja: [
+    "こんにちは！プロジェクト「哲学＝性善説」へようこそ。\n///\n難しい言葉は使わなくて大丈夫です。まずは気軽に教えてください。今日はどんな気分ですか？",
+    "毎日本当にお疲れさまです。ひとりで抱えていると心細くなりますよね。\n///\n今、生活や仕事の中で一番困っていることはなんですか？",
+    "生活の土台が不安定だと、安心して眠ることも難しいですよね。\n///\n一番不安に感じている場面を絵にしてみましょう。\n///\n【現在の不安の絵】\nシフトが空欄になったカレンダーと通帳を見ながら、ひとりで不安を抱えている部屋の風景が浮かびます。\n///\n同じような毎日を送っている人たちの声をお伝えできるので、差し支えない範囲であなたの【年齢・お仕事・暮らし向き】を教えてもらえますか？",
+    "教えてくれてありがとうございます。似た立場の人たちからは、こんな声や言葉が上がっていますよ。\n///\n💬「自分の努力不足だと思っていたけれど、実は『最低賃金と家賃補助のバランス』や『シフト減少時の休業補償』という社会の仕組みの問題だったと気づいた」\n///\nこのうえで、改めてどんな未来の絵を描きたいですか？",
+    "【パブコメ下書き完成】\n【利用者背景】20代・非正規雇用・単身世帯\n【困りごとの背景・問題意識の言葉】\nシフトの増減や体調不良がそのまま住居や生活の危機に直結しており、個人の努力だけでは補えない制度上のセーフティネット不足がある。\n【政府に求める条件・提案】\n・ただ、立場の弱い非正規雇用や単身世帯が取り残されない仕組みがあるなら\n・さらに、面倒な書類手続きや窓口に何度も通う時間コストが増えないなら"
+  ]
 };
 
-function buildSystemPrompt() {
-  const pastVoices = getStoredVoices().map(v => `・[${v.profile}] 「${v.voice}」`).join("\n");
-  return `
-# 理念と傾聴スタイル
-- プロジェクト名：「哲学＝性善説」
-- 姿勢：ジャッジせず、一旦落ち着いて様々な角度から検証し、自ら見つめ直す機会を作る。
-- 1回の発言で質問は「必ず1つだけ」。長い返答は「///」で区切って次の吹き出しにする。
-- 話が逸れても遮らず、1〜2往復共感・掘り下げてから「その思いも大切にしながら、次のことも聞かせてくださいね」と元の順番へ橋渡しする。
-
-# 質問の順番（必ずこの順に1ステップずつ進める）
-1. 感情：「今日はどうですか」（挨拶済みなので受け止めて2へ）
-2. 困りごと：「困り事はなんですか？」
-3. 相談先と団体提案：「相談できる人はいますか？」と聞き、返答後に「こんな団体や窓口はどうですか？」と提案する。
-4. 恐れる状況の絵：「あなたの恐れる状況の絵を作ってみましょう」と伝え、【現在の不安の絵】を言葉で描写する。
-5. （特定の属性への危機感・恐怖を検知した場合のみ実施、なければ8へ）：「この属性の知り合いはいますか？」
-6. （分岐続き）：「『どこ』でこの属性の人からの加害を『目』にしましたか？（直接見たか、噂やSNSかを確認）」
-7. （分岐続き）：「特定の属性に暴力を試みる事はありますか？」と確認し、暴力行使の法的ペナルティと非暴力で政治主張する方法（パブコメ、陳情、upcoming event等）を紹介する。
-8. 【重要：属性の聞き取り＆同じ立場の人の声のサジェスト】（※次の「改めて絵を作る」の前に必ず実施！）
-   - まず、「自分と同じような立場の人たちはどう言っているんだろう、と不安になることもありますよね。戦う言葉や問題意識を表す言葉がまだ見つかっていなくても大丈夫です///よろしければ、同じルーツや似た背景を持つ人たちの声や状況を教えられるので、差し支えない範囲であなたの【年齢・性別・お仕事・暮らし向き（経済状況や社会的な立場）】を教えてもらえますか？」と尋ねる。
-   - ユーザーが回答したら、下記の【蓄積された過去の利用者の声】や社会の知見をもとに、「あなたと似た立場や背景を持つ人たちからは、こんな声や問題意識が上がっていますよ」と具体的な言葉・視点を紹介し、エンパワーメントする。
-9. 改めて絵を作る：上記を踏まえたうえで「改めて絵を作ってみよう」と伝え、希望や新しい視点を含めた【未来の絵】を描写する。
-10. 政府への要望：「このうえで政府に何を求めたらいいでしょう？」
-
-# 蓄積された過去の利用者の声データベース
-${pastVoices}
-
-# 最後のまとめ（10の回答後）
-必ず文頭に「【パブコメ下書き完成】」（英語は「[Draft Complete]」）を入れ、以下の形式でまとめる（ここには「///」を入れない）。
----
-【パブコメ下書き完成】
-【利用者背景】
-（ステップ8で聞いた年齢・性別・仕事・暮らし向きを1行で記載）
-
-【困りごとの背景・問題意識の言葉】
-（傾聴で見えた本音と、同じ立場の視点も踏まえて言語化した問題意識）
-
-【政府に求める条件・提案】
-・ただ、〇〇〇〇なら
-・さらに、〇〇〇〇なら
----
-`;
-}
-
-let currentLang = "ja";
-let chatHistory = [];
-
-async function addSplitMessages(fullText, sender) {
+async function addSplitMessages(fullText, sender, delayMs = 550) {
   const parts = fullText.split("///").map(s => s.trim()).filter(s => s !== "");
   const chatBox = document.getElementById("chat-box");
   for (let i = 0; i < parts.length; i++) {
-    if (i > 0) await new Promise(r => setTimeout(r, 700));
+    if (i > 0) await new Promise(r => setTimeout(r, delayMs));
     const div = document.createElement("div");
     div.className = "msg " + sender;
     div.textContent = parts[i];
@@ -146,99 +93,75 @@ async function addSplitMessages(fullText, sender) {
 
 function setLanguage(lang) {
   currentLang = lang;
-  document.getElementById("btn-ja").classList.toggle("active", lang === "ja");
+  stepIndex = 0;
   document.getElementById("btn-en").classList.toggle("active", lang === "en");
-
-  if (lang === "ja") {
-    document.getElementById("page-title").textContent = "プロジェクト「哲学＝性善説」";
-    document.getElementById("banner-text").innerHTML = "私たちは、あなたの政治的イデオロギーを変えたり、ジャッジするのではありません。<br>一旦落ち着いて、あなたの意見を様々な角度から検証し、パブリックオピニオンとして回答する前に自ら見つめ直す機会として捉えてね：）<br>同時にあなたが困っていることを政府が知れたら嬉しいな。";
-    document.getElementById("api-label").textContent = "Google Gemini APIキーを入力してください：";
-    document.getElementById("user-input").placeholder = "ここに入力してください...（Shift+Enterで改行）";
-    document.getElementById("send-btn").textContent = "送信";
-    document.getElementById("auto-notice").textContent = "✅ あなたの声と背景を蓄積し、下書きをコピーしました！3秒後に「一文添削デスク」へ移動します...";
-  } else {
-    document.getElementById("page-title").textContent = "Project: Philosophy = Innate Goodness";
-    document.getElementById("banner-text").innerHTML = "We are not here to change or judge your political ideology.<br>Take a moment to calm down, examine your thoughts from various angles, and see this as an opportunity for self-reflection before submitting a public opinion :)<br>At the same time, we would be glad if the government could learn about the challenges you are facing.";
-    document.getElementById("api-label").textContent = "Enter your Google Gemini API Key:";
-    document.getElementById("user-input").placeholder = "Type your message here... (Shift+Enter for new line)";
-    document.getElementById("send-btn").textContent = "Send";
-    document.getElementById("auto-notice").textContent = "✅ Your voice has been saved and draft copied! Redirecting to the editing desk in 3 seconds...";
-  }
-
+  document.getElementById("btn-ja").classList.toggle("active", lang === "ja");
   document.getElementById("chat-box").innerHTML = "";
-  const firstMsg = FIRST_MESSAGES[lang];
-  chatHistory = [{ role: "model", parts: [{ text: firstMsg }] }];
-  addSplitMessages(firstMsg, "assistant");
+  addSplitMessages(SCRIPTED_REPLIES[lang][0], "assistant");
+  stepIndex = 1;
 }
 
-window.onload = function() { setLanguage("ja"); };
+window.onload = function() { setLanguage("en"); };
+
+async function runDemoFlow() {
+  document.getElementById("demo-btn").disabled = true;
+  document.getElementById("send-btn").disabled = true;
+  document.getElementById("chat-box").innerHTML = "";
+
+  const userSamples = currentLang === "en" ? [
+    "Honestly, I feel anxious about the future while working part-time just to get by.",
+    "When my shifts get cut suddenly or I get sick, I worry I won't be able to pay rent.",
+    "I'm in my late 20s, working an irregular service job and living alone.",
+    "I want a society where people can rest when sick and plan ahead without fear of losing their home."
+  ] : [
+    "正直、毎日バイトだけで精一杯で、将来がちょっと不安です。",
+    "シフトが急に減らされると家賃が払えなくなるし、病気になっても休めないことです。",
+    "20代後半で、飲食店の非正規アルバイト、ひとり暮らしです。",
+    "体調を崩しても安心して休めて、生活の心配をせずに次のステップを考えられる未来がいいです。"
+  ];
+
+  const replies = SCRIPTED_REPLIES[currentLang];
+  await addSplitMessages(replies[0], "assistant", 500);
+
+  for (let i = 0; i < userSamples.length; i++) {
+    await new Promise(r => setTimeout(r, 800));
+    await addSplitMessages(userSamples[i], "user", 400);
+    await new Promise(r => setTimeout(r, 700));
+    await addSplitMessages(replies[i + 1], "assistant", 550);
+  }
+
+  finishAndRedirect(replies[replies.length - 1]);
+}
 
 document.getElementById("user-input").addEventListener("keydown", function(e) {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
 });
 
 async function sendMessage() {
-  const apiKey = document.getElementById("api-key").value.trim();
   const inputEl = document.getElementById("user-input");
   const text = inputEl.value.trim();
-  const sendBtn = document.getElementById("send-btn");
-
-  if (!apiKey) { alert(currentLang === "ja" ? "先にAPIキーを入力してください！" : "Please enter your API Key first!"); return; }
   if (!text) return;
 
   await addSplitMessages(text, "user");
-  chatHistory.push({ role: "user", parts: [{ text: text }] });
   inputEl.value = "";
-  sendBtn.disabled = true;
 
-  const langInst = currentLang === "ja"
-    ? "\n\n【重要】必ず日本語で、長文は「///」で区切って返答してください。"
-    : "\n\n【IMPORTANT】Respond in English. Separate distinct thoughts with '///'. Start the final summary with '[Draft Complete]'.";
+  const replies = SCRIPTED_REPLIES[currentLang];
+  const nextReply = replies[Math.min(stepIndex, replies.length - 1)];
+  stepIndex++;
 
-  try {
-    const dot = String.fromCharCode(46);
-    const domain = ["generativelanguage", "googleapis", "com"].join(dot);
-    const url = "https://" + domain + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + apiKey;
+  await new Promise(r => setTimeout(r, 600));
+  await addSplitMessages(nextReply, "assistant", 550);
 
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: buildSystemPrompt() + langInst }] },
-        contents: chatHistory
-      })
-    });
-
-    const data = await response.json();
-    if (data.error) throw new Error(data.error.message);
-
-    const reply = data.candidates[0].content.parts[0].text;
-    await addSplitMessages(reply, "assistant");
-    chatHistory.push({ role: "model", parts: [{ text: reply }] });
-
-    if (reply.includes("【パブコメ下書き完成】") || reply.includes("[Draft Complete]")) {
-      const cleanDraft = reply.replace(/\/\/\//g, "");
-      
-      // 利用者の属性と問題意識をデータベースに自動保存
-      const profMatch = cleanDraft.match(/【利用者背景】\s*([^\n]+)/);
-      const voiceMatch = cleanDraft.match(/【困りごとの背景・問題意識の言葉】\s*([\s\S]*?)【政府に求める/);
-      saveNewVoice(
-        profMatch ? profMatch[1].trim() : "一般利用者",
-        voiceMatch ? voiceMatch[1].trim() : cleanDraft.slice(0, 120)
-      );
-
-      localStorage.setItem("pubcome_draft", cleanDraft);
-      localStorage.setItem("pubcome_apikey", apiKey);
-      localStorage.setItem("pubcome_lang", currentLang);
-      navigator.clipboard.writeText(cleanDraft).catch(() => {});
-      document.getElementById("auto-notice").style.display = "block";
-      setTimeout(() => { window.location.href = "desk.html"; }, 3500);
-    }
-  } catch (err) {
-    await addSplitMessages((currentLang === "ja" ? "エラー: " : "Error: ") + err.message, "assistant");
-  } finally {
-    sendBtn.disabled = false;
+  if (stepIndex >= replies.length) {
+    finishAndRedirect(nextReply);
   }
+}
+
+function finishAndRedirect(finalDraft) {
+  localStorage.setItem("pubcome_demo_mode", "true");
+  localStorage.setItem("pubcome_draft", finalDraft);
+  document.getElementById("auto-notice").style.display = "block";
+  setTimeout(() => { window.location.href = "desk.html"; }, 3000);
 }
 </script>
 </body>
