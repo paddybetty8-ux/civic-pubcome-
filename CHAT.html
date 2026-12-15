@@ -281,3 +281,26 @@ window.onload = () => setLang("en");
 </script>
 </body>
 </html>
+isExclusionary = function(t) {
+  return /immigrant|foreigner|refugee|too many|take my job|took my job|steal|get rid of|kick out|go back|hate |blame |always .* (take|ruin|destroy)|外国人|移民|難民|多すぎる|出ていけ|追い出せ|奪う|奪われる|のせいで|邪魔|嫌い/i.test(t);
+};
+
+const _origSend = handleSend;
+handleSend = function() {
+  const inp = document.getElementById("user-input");
+  const txt = inp.value.trim();
+  if (txt && !done && isExclusionary(txt) && turn <= 3) {
+    addMsg(txt, "user");
+    inp.value = "";
+    if (!userLogs.mood) userLogs.mood = txt;
+    userLogs.pain = txt;
+    setTimeout(() => {
+      addMsg(lang === "en"
+        ? "It sounds like you are feeling real pressure in your daily life.\nInstead of focusing on a specific group of people, let's check how things are going with the people around you—in your neighborhood, family, or local community. What kind of support or connection do you currently have around you?"
+        : "日々の生活に対して強いプレッシャーや不安を感じていらっしゃるのですね。\n特定の属性や人たちに目を向ける前に、今あなたの身近にいる周囲の人（地域・家族・身近なコミュニティなど）との関係や、普段どんな支えや会話があるかを教えてもらえますか？", "assistant");
+      turn = 3;
+    }, 400);
+    return;
+  }
+  _origSend();
+};
