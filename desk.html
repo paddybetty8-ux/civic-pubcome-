@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>哲学＝性善説 | 対話連動・一文添削デスク</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: sans-serif; margin: 0; padding: 0; background: #f0f4f8; color: #222; display: flex; flex-direction: column; height: 100vh; }
+  header { background: #1e293b; color: #fff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { font-size: 1.05rem; margin: 0; }
+  header a { color: #93c5fd; text-decoration: none; font-size: 0.85rem; margin-left: 14px; }
+  .main-container { display: flex; flex: 1; overflow: hidden; }
+  
+  /* 左画面：添削デスク */
+  .left-pane { width: 58%; padding: 20px; overflow-y: auto; background: #fff; border-right: 1px solid #cbd5e1; }
+  .pane-label { font-size: 0.75rem; font-weight: bold; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .agenda-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+  .agenda-box h2 { font-size: 1.1rem; margin: 4px 0 10px 0; color: #0f172a; }
+  select { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #94a3b8; font-size: 0.9rem; background: #fff; }
+  
+  .level-row { display: flex; align-items: center; gap: 8px; margin: 12px 0; font-size: 0.85rem; }
+  .level-btn { padding: 4px 12px; border: 1px solid #94a3b8; background: #fff; border-radius: 14px; cursor: pointer; font-size: 0.8rem; }
+  .level-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+  .opinion-preview { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 10px; padding: 14px; margin-bottom: 18px; }
+  .opinion-preview h3 { font-size: 0.9rem; margin: 0 0 8px 0; color: #b45309; }
+  #final-text { font-size: 1rem; line-height: 1.7; font-weight: bold; color: #1e293b; white-space: pre-wrap; }
+
+  .step-section { border-top: 1px solid #e2e8f0; padding-top: 14px; margin-top: 14px; }
+  .step-section h4 { margin: 0 0 6px 0; font-size: 0.95rem; color: #0f172a; }
+  .step-desc { font-size: 0.8rem; color: #64748b; margin: 0 0 10px 0; }
+  
+  .chip-btn { display: block; width: 100%; text-align: left; padding: 9px 12px; margin-bottom: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; font-size: 0.85rem; transition: 0.15s; }
+  .chip-btn:hover { background: #e2e8f0; }
+  .chip-btn.selected { background: #dbeafe; border-color: #2563eb; color: #1e40af; font-weight: bold; }
+
+  .tax-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tax-btn { padding: 8px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; font-size: 0.8rem; text-align: left; }
+  .tax-btn.selected { background: #fef3c7; border-color: #d97706; font-weight: bold; }
+
+  .custom-input-row { display: flex; gap: 6px; margin-top: 8px; }
+  .custom-input-row input { flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem; }
+  .add-bubble-btn { padding: 8px 12px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: bold; white-space: nowrap; }
+
+  .submit-btn { width: 100%; padding: 14px; background: #16a34a; color: #fff; border: none; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 20px; }
+
+  /* 右画面：ポコポコ浮かぶ泡エリア */
+  .right-pane { width: 42%; background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 100%); padding: 20px; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .live-badge { display: inline-block; background: #ef4444; color: #fff; font-size: 0.7rem; font-weight: bold; padding: 2px 8px; border-radius: 10px; margin-bottom: 6px; width: fit-content; }
+  .right-pane h3 { font-size: 1rem; margin: 0 0 6px 0; color: #0369a1; }
+  .right-desc { font-size: 0.8rem; color: #475569; margin: 0 0 12px 0; }
+  #bubble-stage { flex: 1; position: relative; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 20px; }
+  .bubble { background: rgba(255, 255, 255, 0.92); border: 1px solid #bae6fd; border-radius: 20px; padding: 12px 16px; font-size: 0.85rem; color: #0c4a6e; box-shadow: 0 4px 10px rgba(2, 132, 199, 0.1); animation: floatUp 0.5s ease-out; }
+  .bubble.mine { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+  @keyframes floatUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>一文添削・リアルパブリックコメント連動システム（対話連携版）</h1>
+  <div>
+    <a href="CHAT.html">← 対話に戻る</a>
+    <a href="index.html">独立版を開く</a>
+  </div>
+</header>
+
+<div class="main-container">
+  <!-- 左画面 -->
+  <div class="left-pane">
+    <div class="pane-label">左画面：あなたの言葉を添削するデスク</div>
+    
+    <div class="agenda-box">
+      <div style="font-size:0.8rem; color:#0284c7; font-weight:bold;">🏛 対話内容に関連する法案・国会の議題</div>
+      <h2 id="agenda-title">読み込み中...</h2>
+      <select id="agenda-select" onchange="onSelectAgenda()"></select>
+      <p id="agenda-summary" style="font-size:0.8rem; color:#475569; margin:8px 0 0 0;"></p>
+    </div>
+
+    <div class="level-row">
+      <span>📖 言葉のむずかしさ：</span>
+      <button class="level-btn active" onclick="setLevel('easy', this)">やさしい</button>
+      <button class="level-btn" onclick="setLevel('normal', this)">ふつう</button>
+      <button class="level-btn" onclick="setLevel('hard', this)">くわしい</button>
+    </div>
+
+    <div class="opinion-preview">
+      <h3>✍ あなたの添削で完成する意見文（自分の言葉だけで組み立てます）</h3>
+      <div id="final-text">読み込み中...</div>
+    </div>
+
+    <!-- ステップ① -->
+    <div class="step-section">
+      <h4>🌱 ステップ①：「ただ、〜」で制度の条件を生やす</h4>
+      <p class="step-desc">対話から抽出した条件を選ぶか、自分の言葉で書いてください。書いた言葉は右画面にも新しい泡として浮かび上がります。</p>
+      <div id="step1-chips"></div>
+      <div class="custom-input-row">
+        <input type="text" id="custom-tada" placeholder="ただ、〇〇〇〇なら">
+        <button class="add-bubble-btn" onclick="addCustomCondition('tada')">追加＆浮かべる</button>
+      </div>
+    </div>
+
+    <!-- ステップ② -->
+    <div class="step-section">
+      <h4>💴 ステップ②：両立のための「税負担（お金）」はどこまで？</h4>
+      <p class="step-desc">政策の実現と生活の安心を両立するための負担上限を選んでください。</p>
+      <div class="tax-grid" id="tax-options">
+        <button class="tax-btn" onclick="selectTax('0円ならいい（今の税金から配分を見直す）', this)">0円ならいい（今の税金から配分を見直す）</button>
+        <button class="tax-btn" onclick="selectTax('月1,000円以内なら（少しの負担増は受け入れる）', this)">月 1,000円以内なら（少しの負担増は受け入れる）</button>
+        <button class="tax-btn" onclick="selectTax('月5,000円以内なら（手厚い社会保障とセットなら）', this)">月 5,000円以内なら（手厚い社会保障とセットなら）</button>
+        <button class="tax-btn" onclick="selectTax('条件をつけても反対（この政策自体に賛成できない）', this)">条件をつけても反対（この政策自体に賛成できない）</button>
+      </div>
+    </div>
+
+    <!-- ステップ③ -->
+    <div class="step-section">
+      <h4>⏳ ステップ③：市民が負う「お金以外のコスト」の条件</h4>
+      <p class="step-desc">手続きの手間、家族の精神的負担、話し合いの時間など、市民側の生活コスト条件を選んでください。</p>
+      <div id="step3-chips"></div>
+      <div class="custom-input-row">
+        <input type="text" id="custom-sarani" placeholder="さらに、〇〇〇〇なら">
+        <button class="add-bubble-btn" onclick="addCustomCondition('sarani')">追加＆浮かべる</button>
+      </div>
+    </div>
+
+    <button class="submit-btn" onclick="copyAndFinish()">この添削文を提出する（コピー完了）</button>
+  </div>
+
+  <!-- 右画面 -->
+  <div class="right-pane">
+    <span class="live-badge">LIVE：みんなの条件がポコポコ浮かんでいます</span>
+    <h3>🫧 他の人が提案した言葉（いろんな立場の視点）</h3>
+    <p class="right-desc">自分とは違う生活環境や立場の人が書いた「ただ、〜」「さらに、〜」がリアルタイムに浮かび上がります。</p>
+    <div id="bubble-stage"></div>
+  </div>
+</div>
+
+<script>
+let apiKey = "";
+let draftText = "";
+let agendas = [];
+let currentAgenda = null;
+let currentLevel = "easy";
+let selectedTada = "";
+let selectedTax = "";
+let selectedSarani = "";
+
+const INITIAL_BUBBLES = [
+  "ただ、立場の弱い人や低所得の世帯が取り残されない仕組みがあるなら",
+  "さらに、面倒な書類手続きや窓口に何度も通う時間コストが増えないなら",
+  "ただ、現場で働く人や当事者の声が実際の運用ルールに反映されるなら",
+  "さらに、専門知識がなくてもスマホや地域の相談員で簡単に理解できるなら"
+];
+
+window.onload = async function() {
+  apiKey = localStorage.getItem("pubcome_apikey") || "";
+  draftText = localStorage.getItem("pubcome_draft") || "";
+
+  INITIAL_BUBBLES.forEach(text => spawnBubble(text, false));
+
+  if (!draftText || !apiKey) {
+    document.getElementById("agenda-title").textContent = "※CHAT.htmlからの引き継ぎデータがありません";
+    document.getElementById("final-text").textContent = "先にCHAT.htmlで対話を完了すると、関連する法案が自動で表示されます。";
+    return;
+  }
+
+  await loadRelatedAgendas();
+};
+
+async function loadRelatedAgendas() {
+  const dot = String.fromCharCode(46);
+  const domain = ["generativelanguage", "googleapis", "com"].join(dot);
+  const url = "https://" + domain + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + apiKey;
+
+  const prompt = `
+以下の市民との対話まとめに関連する、実際の日本の法案・国会の最近の議題・省庁の政策テーマを3つ抽出し、一文添削システム用の選択肢を作成してください。
+必ず以下のJSON配列のみを出力してください（マークダウン記号は不要）。
+
+[
+  {
+    "title": "【法案・国会議題】〇〇法案（または〇〇に関する国会審議）",
+    "summary": "この法案の概要と対話内容との関連（1〜2行）",
+    "base_easy": "〇〇の仕組みをわかりやすく整えてほしい。",
+    "base_normal": "〇〇に関する制度運用を現場の実態に合わせて改善してほしい。",
+    "base_hard": "〇〇法に基づく施策について、当事者の生活実態に即した制度設計へ見直すべきである。",
+    "tada_options": [
+      "ただ、対話で話したような現場の不安や生活実態が十分に配慮されるなら",
+      "ただ、立場の弱い人や当事者の声が実際の運用ルールに反映されるなら"
+    ],
+    "sarani_options": [
+      "さらに、手続きの手間や精神的な負担が増えない仕組みになるなら",
+      "さらに、専門知識がなくても地域の相談窓口等で分かりやすく案内されるなら"
+    ]
+  }
+]
+
+【対話まとめ】
+${draftText}
+`;
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }]
+      })
+
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const raw = data.candidates[0].content.parts[0].text;
+    const jsonMatch = raw.match(/\[[\s\S]*\]/);
+    agendas = JSON.parse(jsonMatch[0]);
+
+    const sel = document.getElementById("agenda-select");
+    sel.innerHTML = agendas.map((a, i) => `<option value="${i}">${a.title}</option>`).join("");
+    onSelectAgenda();
+  } catch (err) {
+    document.getElementById("agenda-title").textContent = "法案検索エラー: " + err.message;
+  }
+}
+
+function onSelectAgenda() {
+  const idx = document.getElementById("agenda-select").value;
+  currentAgenda = agendas[idx];
+  if (!currentAgenda) return;
+
+  document.getElementById("agenda-title").textContent = currentAgenda.title;
+  document.getElementById("agenda-summary").textContent = currentAgenda.summary;
+
+  // ステップ①選択肢の描画
+  const s1 = document.getElementById("step1-chips");
+  s1.innerHTML = "";
+  currentAgenda.tada_options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "chip-btn";
+    btn.textContent = opt;
+    btn.onclick = () => {
+      document.querySelectorAll("#step1-chips .chip-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedTada = opt;
+      updateOpinionText();
+    };
+    s1.appendChild(btn);
+  });
+
+  // ステップ③選択肢の描画
+  const s3 = document.getElementById("step3-chips");
+  s3.innerHTML = "";
+  currentAgenda.sarani_options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "chip-btn";
+    btn.textContent = opt;
+    btn.onclick = () => {
+      document.querySelectorAll("#step3-chips .chip-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedSarani = opt;
+      updateOpinionText();
+    };
+    s3.appendChild(btn);
+  });
+
+  selectedTada = "";
+  selectedSarani = "";
+  updateOpinionText();
+}
+
+function setLevel(lv, btn) {
+  currentLevel = lv;
+  document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  updateOpinionText();
+}
+
+function selectTax(taxText, btn) {
+  document.querySelectorAll(".tax-btn").forEach(b => b.classList.remove("selected"));
+  btn.classList.add("selected");
+  selectedTax = taxText;
+  updateOpinionText();
+}
+
+function addCustomCondition(type) {
+  if (type === "tada") {
+    const inp = document.getElementById("custom-tada");
+    let val = inp.value.trim();
+    if (!val) return;
+    if (!val.startsWith("ただ、")) val = "ただ、" + val;
+    selectedTada = val;
+    spawnBubble(val, true);
+    inp.value = "";
+  } else {
+    const inp = document.getElementById("custom-sarani");
+    let val = inp.value.trim();
+    if (!val) return;
+    if (!val.startsWith("さらに、")) val = "さらに、" + val;
+    selectedSarani = val;
+    spawnBubble(val, true);
+    inp.value = "";
+  }
+  updateOpinionText();
+}
+
+function updateOpinionText() {
+  if (!currentAgenda) return;
+  let base = currentAgenda.base_easy;
+  if (currentLevel === "normal") base = currentAgenda.base_normal;
+  if (currentLevel === "hard") base = currentAgenda.base_hard;
+
+  let parts = [];
+  if (selectedTada) parts.push(selectedTada + "、");
+  if (selectedTax) parts.push("税負担については「" + selectedTax + "」という条件のもとで、");
+  if (selectedSarani) parts.push(selectedSarani + "、");
+  parts.push(base);
+
+  document.getElementById("final-text").textContent = parts.join("\n");
+}
+
+function spawnBubble(text, isMine) {
+  const stage = document.getElementById("bubble-stage");
+  const div = document.createElement("div");
+  div.className = "bubble" + (isMine ? " mine" : "");
+  div.textContent = (isMine ? "✨ あなたの条件: " : "💬 ") + text;
+  stage.prepend(div);
+}
+
+function copyAndFinish() {
+  const title = document.getElementById("agenda-title").textContent;
+  const text = document.getElementById("final-text").textContent;
+  const full = `【対象議題】${title}\n\n【意見文】\n${text}`;
+  navigator.clipboard.writeText(full).then(() => {
+    alert("完成したパブコメ意見文をクリップボードにコピーしました！\ne-Gov等の提出フォームにそのまま貼り付けられます。");
+  });
+}
+</script>
+</body>
+</html>

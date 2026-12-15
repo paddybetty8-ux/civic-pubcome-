@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一文添削・リアルパブリックコメント連動システム</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Segoe UI", sans-serif; background: #0f172a; color: #1e293b; margin: 0; padding: 12px; min-height: 100vh; display: flex; justify-content: center; align-items: stretch; }
+  .split-container { display: flex; flex-direction: row; width: 100%; max-width: 1240px; gap: 14px; height: calc(100vh - 24px); }
+  @media (max-width: 820px) { .split-container { flex-direction: column; height: auto; } }
+
+  .left-pane { flex: 1.15; min-width: 460px; background: #fff; border-radius: 20px; overflow-y: auto; display: flex; flex-direction: column; box-shadow: 0 12px 32px rgba(0,0,0,0.25); }
+  .header { background: #1e293b; color: #fff; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .header-sub { font-size: 0.68rem; color: #94a3b8; margin-bottom: 2px; }
+  .header h1 { font-size: 0.92rem; margin: 0; line-height: 1.35; }
+  .reset-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: #cbd5e1; font-size: 0.68rem; padding: 4px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+
+  .agenda-bar { background: #0f172a; color: #e2e8f0; padding: 10px 14px; font-size: 0.76rem; border-bottom: 2px solid #38bdf8; display: flex; flex-direction: column; gap: 6px; }
+  .agenda-select { width: 100%; background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; }
+
+  .sticky-top-bar { position: sticky; top: 0; z-index: 20; background: #fffbeb; border-bottom: 1.5px solid #fde68a; }
+  .difficulty-bar { background: #334155; padding: 5px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .diff-label { font-size: 0.7rem; color: #e2e8f0; font-weight: bold; }
+  .diff-switcher { display: flex; background: #1e293b; border-radius: 6px; padding: 2px; }
+  .diff-btn { background: transparent; border: none; color: #94a3b8; font-size: 0.7rem; font-weight: bold; padding: 3px 9px; border-radius: 5px; cursor: pointer; }
+  .diff-btn.active-easy { background: #10b981; color: #fff; }
+  .diff-btn.active-normal { background: #3b82f6; color: #fff; }
+  .diff-btn.active-hard { background: #8b5cf6; color: #fff; }
+
+  .sentence-canvas { padding: 10px 14px; }
+  .canvas-label { font-size: 0.7rem; font-weight: bold; color: #b45309; margin-bottom: 4px; }
+  .sentence-box { font-size: 0.9rem; line-height: 1.65; font-weight: bold; color: #0f172a; background: #fff; padding: 8px 12px; border-radius: 10px; border: 1.5px solid #fcd34d; max-height: 105px; overflow-y: auto; }
+  .base-text { text-decoration: underline; text-decoration-color: #94a3b8; text-underline-offset: 3px; }
+  .added-root { color: #dc2626; background: #fef2f2; padding: 1px 5px; border-radius: 5px; border-bottom: 1.5px solid #ef4444; margin-left: 3px; font-size: 0.82rem; }
+  .added-tax { color: #2563eb; background: #eff6ff; padding: 1px 5px; border-radius: 5px; border-bottom: 1.5px solid #3b82f6; margin-left: 3px; font-size: 0.82rem; }
+  .added-cost { color: #059669; background: #ecfdf5; padding: 1px 5px; border-radius: 5px; border-bottom: 1.5px solid #10b981; margin-left: 3px; font-size: 0.82rem; }
+
+  .content { padding: 12px 16px 20px 16px; }
+  .section-group { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
+  .section-title { font-size: 0.84rem; font-weight: bold; color: #0f172a; margin: 0 0 3px 0; }
+  .section-desc { font-size: 0.72rem; color: #64748b; margin: 0 0 8px 0; line-height: 1.35; }
+
+  .chip-btn { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; background: #f8fafc; border: 1.5px solid #cbd5e1; padding: 8px 10px; border-radius: 10px; font-size: 0.78rem; margin-bottom: 6px; cursor: pointer; line-height: 1.35; }
+  .chip-btn.active-red { background: #fef2f2; border-color: #ef4444; color: #991b1b; font-weight: bold; }
+  .prefix-red { color: #ef4444; font-weight: bold; margin-right: 3px; }
+  .chip-btn.active-green { background: #ecfdf5; border-color: #10b981; color: #065f46; font-weight: bold; }
+  .prefix-green { color: #059669; font-weight: bold; margin-right: 3px; }
+  .my-tag { display: inline-block; background: #fef08a; color: #854d0e; font-size: 0.65rem; font-weight: bold; padding: 1px 5px; border-radius: 4px; margin-right: 4px; }
+
+  .custom-box { background: #f8fafc; border: 1.5px dashed #94a3b8; border-radius: 10px; padding: 7px; margin-top: 4px; }
+  .custom-input-wrap { display: flex; gap: 6px; }
+  .custom-input { flex: 1; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.78rem; background: #fff; }
+  .add-btn-red { background: #ef4444; color: #fff; border: none; padding: 0 11px; border-radius: 7px; font-size: 0.74rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
+  .add-btn-green { background: #10b981; color: #fff; border: none; padding: 0 11px; border-radius: 7px; font-size: 0.74rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
+
+  .tax-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .tax-btn { padding: 8px 6px; border: 1.5px solid #cbd5e1; border-radius: 10px; background: #fff; font-size: 0.78rem; font-weight: bold; cursor: pointer; text-align: center; line-height: 1.25; }
+  .tax-btn.active { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+  .tax-sub { display: block; font-size: 0.65rem; font-weight: normal; color: #64748b; margin-top: 2px; }
+  .submit-btn { width: 100%; background: #0f172a; color: #fff; border: none; padding: 11px; border-radius: 10px; font-size: 0.86rem; font-weight: bold; cursor: pointer; margin-top: 4px; }
+
+  .right-pane { flex: 1; background: radial-gradient(circle at top right, #1e293b, #0f172a); border-radius: 20px; border: 1px solid #334155; padding: 16px; display: flex; flex-direction: column; position: relative; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.35); color: #fff; }
+  .right-header { z-index: 5; margin-bottom: 10px; }
+  .live-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #6ee7b7; font-size: 0.68rem; font-weight: bold; padding: 3px 9px; border-radius: 20px; margin-bottom: 6px; }
+  .pulse-dot { width: 7px; height: 7px; background: #10b981; border-radius: 50%; animation: pulse 1.5s infinite; }
+  .right-header h2 { font-size: 0.98rem; margin: 0 0 3px 0; }
+  .right-header p { font-size: 0.74rem; color: #94a3b8; margin: 0; line-height: 1.4; }
+
+  .bubble-field { flex: 1; position: relative; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px; padding: 6px 2px; }
+  @keyframes floatUp { 0% { opacity: 0; transform: translateY(20px) scale(0.92); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes gentleBob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+
+  .voice-bubble { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px); border: 1.5px solid rgba(255, 255, 255, 0.2); border-radius: 16px; padding: 10px 13px; font-size: 0.78rem; line-height: 1.4; animation: floatUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards, gentleBob 4s ease-in-out infinite; max-width: 100%; }
+  .voice-bubble.type-red { border-color: rgba(248, 113, 113, 0.6); }
+  .voice-bubble.type-green { border-color: rgba(52, 211, 153, 0.6); }
+  .bubble-meta { margin-bottom: 4px; }
+  .bubble-tag-red { color: #fca5a5; font-weight: bold; font-size: 0.76rem; background: rgba(255,255,255,0.12); padding: 2px 8px; border-radius: 6px; }
+  .bubble-tag-green { color: #6ee7b7; font-weight: bold; font-size: 0.76rem; background: rgba(255,255,255,0.12); padding: 2px 8px; border-radius: 6px; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
+</style>
+</head>
+<body>
+
+<div class="split-container">
+  <div class="left-pane">
+    <div class="header">
+      <div>
+        <div class="header-sub" id="t-sub">左画面：あなたの言葉を添削するデスク</div>
+        <h1 id="t-title">【国・パブコメ連動】読み込み中...</h1>
+      </div>
+      <button class="reset-btn" onclick="location.reload()">↺ 更新</button>
+    </div>
+
+    <div class="agenda-bar">
+      <div id="egov-status" style="color:#38bdf8; font-weight:bold;">⏳ 国の公式パブリックコメント（e-Gov）に接続中...</div>
+      <select id="live-agenda-select" class="agenda-select">
+        <option value="loading">読み込み中...</option>
+      </select>
+    </div>
+
+    <div class="sticky-top-bar">
+      <div class="difficulty-bar">
+        <span class="diff-label">📖 言葉のむずかしさ</span>
+        <div class="diff-switcher">
+          <button class="diff-btn" id="btn-easy" onclick="setLevel('easy')">やさしい</button>
+          <button class="diff-btn active-normal" id="btn-normal" onclick="setLevel('normal')">ふつう</button>
+          <button class="diff-btn" id="btn-hard" onclick="setLevel('hard')">くわしい</button>
+        </div>
+      </div>
+
+      <div class="sentence-canvas">
+        <div class="canvas-label" id="t-canvas-label">✍️ あなたの添削で完成する意見文（自分の言葉だけで組み立てます）</div>
+        <div class="sentence-box">
+          <span class="base-text" id="t-base">この政策を進めてほしい</span><span id="live-roots"></span><span id="live-tax"></span><span id="live-costs"></span>。
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="section-group">
+        <div class="section-title" id="t-s1-title">🌱 ステップ①：「ただ、〜」で制度の条件を生やす</div>
+        <p class="section-desc" id="t-s1-desc">選ぶか、自分の言葉で書いてください。書いた言葉は右画面にも新しい泡として浮かび上がります。</p>
+
+        <div id="root-list">
+          <button class="chip-btn" onclick="toggleChip(this, 'root', 'r1')">
+            <div><span class="prefix-red">ただ、</span><span id="t-r1">立場の弱い人や低所得の世帯が取り残されない仕組みがあるなら</span></div>
+          </button>
+          <button class="chip-btn" onclick="toggleChip(this, 'root', 'r2')">
+            <div><span class="prefix-red">ただ、</span><span id="t-r2">現場で働く人や当事者の声が実際の運用ルールに反映されるなら</span></div>
+          </button>
+        </div>
+
+        <div class="custom-box">
+          <div class="custom-input-wrap">
+            <input type="text" id="input-root" class="custom-input" placeholder="自分の言葉で「ただ、〜なら」を書いてEnter" onkeydown="if(event.key==='Enter') addCustom('root')">
+            <button type="button" class="add-btn-red" onclick="addCustom('root')">追加＆浮かべる</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group">
+        <div class="section-title" id="t-s2-title">💴 ステップ②：両立のための「税負担（お金）」はどこまで？</div>
+        <p class="section-desc" id="t-s2-desc">政策の実現と生活の安心を両立するための負担上限を選んでください。</p>
+
+        <div class="tax-grid">
+          <button class="tax-btn" onclick="selectTax(this, 'tax0')">
+            <span id="t-tax0-main">0円ならいい</span>
+            <span class="tax-sub" id="t-tax0-sub">今の税金から配分を見直す</span>
+          </button>
+          <button class="tax-btn" onclick="selectTax(this, 'tax1000')">
+            <span id="t-tax1000-main">月 1,000円以内なら</span>
+            <span class="tax-sub" id="t-tax1000-sub">少しの負担増は受け入れる</span>
+          </button>
+          <button class="tax-btn" onclick="selectTax(this, 'tax5000')">
+            <span id="t-tax5000-main">月 5,000円以内なら</span>
+            <span class="tax-sub" id="t-tax5000-sub">手厚い社会保障とセットなら</span>
+          </button>
+          <button class="tax-btn" onclick="selectTax(this, 'taxNo')">
+            <span id="t-taxNo-main">条件をつけても反対</span>
+            <span class="tax-sub" id="t-taxNo-sub">この政策自体に賛成できない</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="section-group" style="border-bottom:none; margin-bottom:6px;">
+        <div class="section-title" id="t-s3-title">⏳ ステップ③：市民が負う「お金以外のコスト」の条件</div>
+        <p class="section-desc" id="t-s3-desc">手続きの手間、家族の精神的負担、話し合いの時間など、市民側の生活コスト条件を選んでください。</p>
+
+        <div id="cost-list">
+          <button class="chip-btn" onclick="toggleChip(this, 'cost', 'c1')">
+            <div><span class="prefix-green">さらに、</span><span id="t-c1">面倒な書類手続きや窓口に何度も通う時間コストが増えないなら</span></div>
+          </button>
+          <button class="chip-btn" onclick="toggleChip(this, 'cost', 'c2')">
+            <div><span class="prefix-green">さらに、</span><span id="t-c2">専門知識がなくてもスマホや地域の相談員で簡単に理解できるなら</span></div>
+          </button>
+        </div>
+
+        <div class="custom-box">
+          <div class="custom-input-wrap">
+            <input type="text" id="input-cost" class="custom-input" placeholder="自分の言葉で「市民の生活・心のコスト条件」を書いてEnter" onkeydown="if(event.key==='Enter') addCustom('cost')">
+            <button type="button" class="add-btn-green" onclick="addCustom('cost')">追加＆浮かべる</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="submit-btn" id="t-submit" onclick="alert('あなたの添削文がみんなの意見ツリーに保存されました！')">この添削文を提出する</button>
+    </div>
+  </div>
+
+  <div class="right-pane">
+    <div class="right-header">
+      <div class="live-badge"><span class="pulse-dot"></span> LIVE：みんなの条件がポコポコ浮かんでいます</div>
+      <h2>🫧 他の人が提案した言葉（いろんな立場の視点）</h2>
+      <p>自分とは違う生活環境や立場の人が書いた「ただ、〜」「さらに、〜」がリアルタイムに浮かび上がります。</p>
+    </div>
+    <div class="bubble-field" id="bubble-field"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+  let currentLevel = 'normal';
+  let activeRootKeys = [];
+  let customRoots = [];
+  let activeCostKeys = [];
+  let customCosts = [];
+  let activeTaxKey = null;
+  let currentPolicyId = 'egov_0';
+
+  const dict = {
+    easy: {
+      sub: "左画面：ぶんを 直す ところ",
+      canvasLabel: "✍️ あなたが 選んだ 条件（自分の 考えだけで つくります）",
+      s1Title: "🌱 ステップ①：「ただ、〜」の 条件を つける",
+      s1Desc: "こまる人が 出ないための ルールを 選んでください。",
+      r1: "ただ、おかねが 少ない人や 弱い 立場の人が 取りのこされないなら",
+      r2: "ただ、現場で はたらく人の 意見も ちゃんと 聞いてもらえるなら",
+      s2Title: "💴 ステップ②：税金（ぜいきん）は いくらまでなら いい？",
+      s2Desc: "みんなを 支えるための 負担は どこまで 許せますか？",
+      tax0Main: "0円なら いい", tax0Sub: "今の 税金の 使いみちを 変える",
+      tax1000Main: "月 1,000円まで", tax1000Sub: "すこしなら 払っても いい",
+      tax5000Main: "月 5,000円まで", tax5000Sub: "手あつい 支えと セットなら",
+      taxNoMain: "この話に 反対", taxNoSub: "やらないほうが いい",
+      s3Title: "⏳ ステップ③：お金以外の「たいへんさ」の 条件",
+      s3Desc: "書類の 手間や、心の 負担の 条件を 選んでください。",
+      c1: "さらに、むずかしい 書類や 市役所へ 行く 手間が 増えないなら",
+      c2: "さらに、むずかしい 言葉が わからなくても スマホで すぐ できるなら",
+      submit: "この 意見を 送る",
+      taxSentences: {
+        tax0: "そして みんなの 税金が 0円（増えない）なら",
+        tax1000: "そして 税金が 月1,000円までなら",
+        tax5000: "そして 税金が 月5,000円までなら",
+        taxNo: "※そもそも この案に 反対"
+      }
+    },
+    normal: {
+      sub: "左画面：あなたの言葉を添削するデスク",
+      canvasLabel: "✍️ あなたの添削で完成する意見文（自分の言葉だけで組み立てます）",
+      s1Title: "🌱 ステップ①：「ただ、〜」で制度の条件を生やす",
+      s1Desc: "選ぶか、自分の言葉で書いてください。書いた言葉は右画面にも新しい泡として浮かび上がります。",
+      r1: "ただ、立場の弱い人や低所得の世帯が取り残されない仕組みがあるなら",
+      r2: "ただ、現場で働く人や当事者の声が実際の運用ルールに反映されるなら",
+      s2Title: "💴 ステップ②：両立のための「税負担（お金）」はどこまで？",
+      s2Desc: "政策の実現と生活の安心を両立するための負担上限を選んでください。",
+      tax0Main: "0円ならいい", tax0Sub: "今の税金から配分を見直す",
+      tax1000Main: "月 1,000円以内なら", tax1000Sub: "少しの負担増は受け入れる",
+      tax5000Main: "月 5,000円以内なら", tax5000Sub: "手厚い社会保障とセットなら",
+      taxNoMain: "条件をつけても反対", taxNoSub: "この政策自体に賛成できない",
+      s3Title: "⏳ ステップ③：市民が負う「お金以外のコスト」の条件",
+      s3Desc: "手続きの手間、家族の精神的負担、話し合いの時間など、市民側の生活コスト条件を選んでください。",
+      c1: "さらに、面倒な書類手続きや窓口に何度も通う時間コストが増えないなら",
+      c2: "さらに、専門知識がなくてもスマホや地域の相談員で簡単に理解できるなら",
+      submit: "この添削文を提出する",
+      taxSentences: {
+        tax0: "そして一般国民の税負担が0円（上がらない）なら",
+        tax1000: "そして税負担が月1,000円以内なら",
+        tax5000: "そして税負担が月5,000円以内なら",
+        taxNo: "※そもそもこの政策自体に反対"
+      }
+    },
+    hard: {
+      sub: "左画面：政策命題の条件付き添削インターフェース",
+      canvasLabel: "✍️ 修正・条件付与された政策命題（個人の自律的な熟議空間）",
+      s1Title: "🌱 ステップ①：規範的・倫理的制約条件（ただ、〜）の付与",
+      s1Desc: "社会的弱者への不利益や構造的排除を防止するための制度的担保条件を選択・記述してください。",
+      r1: "ただし、低所得層やケア労働者などの社会的弱者が制度から排除されないセーフティネットが担保されるなら",
+      r2: "ただし、現場の担い手および当事者の経験知が継続的に制度設計へフィードバックされるなら",
+      s2Title: "💴 ステップ②：公的財源としての追加的税負担の許容限界",
+      s2Desc: "制度の持続可能性と家計防衛を両立させる限界負担額を選択してください。",
+      tax0Main: "追加負担 0円", tax0Sub: "既存予算の再配分のみで賄う",
+      tax1000Main: "月額 1,000円上限", tax1000Sub: "軽微な社会保険料等の増額を許容",
+      tax5000Main: "月額 5,000円上限", tax5000Sub: "包括的ケア保障の拡充を条件に許容",
+      taxNoMain: "政策案自体に反対", taxNoSub: "根本的な方針の見直しを要求",
+      s3Title: "⏳ ステップ③：市民が負担する非金銭的コスト（時間・認知・感情労働）の制限",
+      s3Desc: "行政手続きの煩雑さや情報アクセス格差など、市民側の非金銭的コストに関する制約条件を選択してください。",
+      c1: "さらに、煩雑な行政手続きや申請に伴う市民側の時間的・認知的コストが過度に増大しないなら",
+      c2: "さらに、デジタルデバイドや言語障壁に配慮した多層的なアクセス手段が保障されるなら",
+      submit: "この条件付き政策命題を提出する",
+      taxSentences: {
+        tax0: "かつ一般国民への追加的税負担を0円（既存予算の再配分）に抑えるなら",
+        tax1000: "かつ国民一人あたりの追加的税負担を月額1,000円以内に留めるなら",
+        tax5000: "かつ包括的社会保障とセットで追加的税負担を月額5,000円以内に収めるなら",
+        taxNo: "（※いかなる条件を付しても政策案自体に反対）"
+      }
+    }
+  };
+
+  function setLevel(level) {
+    currentLevel = level;
+    document.getElementById('btn-easy').className = 'diff-btn' + (level === 'easy' ? ' active-easy' : '');
+    document.getElementById('btn-normal').className = 'diff-btn' + (level === 'normal' ? ' active-normal' : '');
+    document.getElementById('btn-hard').className = 'diff-btn' + (level === 'hard' ? ' active-hard' : '');
+    const d = dict[level];
+    document.getElementById('t-sub').innerText = d.sub;
+    document.getElementById('t-canvas-label').innerText = d.canvasLabel;
+    document.getElementById('t-s1-title').innerText = d.s1Title;
+    document.getElementById('t-s1-desc').innerText = d.s1Desc;
+    document.getElementById('t-r1').innerText = d.r1.replace(/^(ただ、|ただし、)/, '');
+    document.getElementById('t-r2').innerText = d.r2.replace(/^(ただ、|ただし、)/, '');
+    document.getElementById('t-s2-title').innerText = d.s2Title;
+    document.getElementById('t-s2-desc').innerText = d.s2Desc;
+    document.getElementById('t-tax0-main').innerText = d.tax0Main;
+    document.getElementById('t-tax0-sub').innerText = d.tax0Sub;
+    document.getElementById('t-tax1000-main').innerText = d.tax1000Main;
+    document.getElementById('t-tax1000-sub').innerText = d.tax1000Sub;
+    document.getElementById('t-tax5000-main').innerText = d.tax5000Main;
+    document.getElementById('t-tax5000-sub').innerText = d.tax5000Sub;
+    document.getElementById('t-taxNo-main').innerText = d.taxNoMain;
+    document.getElementById('t-taxNo-sub').innerText = d.taxNoSub;
+    document.getElementById('t-s3-title').innerText = d.s3Title;
+    document.getElementById('t-s3-desc').innerText = d.s3Desc;
+    document.getElementById('t-c1').innerText = d.c1.replace(/^さらに、/, '');
+    document.getElementById('t-c2').innerText = d.c2.replace(/^さらに、/, '');
+    document.getElementById('t-submit').innerText = d.submit;
+    updateSentence();
+  }
+
+  function updateSentence() {
+    const d = dict[currentLevel];
+    const rootTexts = activeRootKeys.map(k => d[k]).concat(customRoots);
+    const costTexts = activeCostKeys.map(k => d[k]).concat(customCosts);
+    const taxText = activeTaxKey ? d.taxSentences[activeTaxKey] : '';
+    document.getElementById('live-roots').innerHTML = rootTexts.map(r => `<span class="added-root">、${r}</span>`).join('');
+    document.getElementById('live-tax').innerHTML = taxText ? `<span class="added-tax">、${taxText}</span>` : '';
+    document.getElementById('live-costs').innerHTML = costTexts.map(c => `<span class="added-cost">、${c}</span>`).join('');
+  }
+
+  function toggleChip(btn, type, key) {
+    const activeClass = type === 'root' ? 'active-red' : 'active-green';
+    btn.classList.toggle(activeClass);
+    if (btn.classList.contains(activeClass)) {
+      if (type === 'root') activeRootKeys.push(key);
+      else activeCostKeys.push(key);
+    } else {
+      if (type === 'root') activeRootKeys = activeRootKeys.filter(item => item !== key);
+      else activeCostKeys = activeCostKeys.filter(item => item !== key);
+    }
+    updateSentence();
+  }
+
+  function selectTax(btn, key) {
+    document.querySelectorAll('.tax-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTaxKey = key;
+    updateSentence();
+  }
+  const SUPABASE_URL = ['https://', 'xhenstzinwilvyvxnodo', '.supabase.co'].join('');
+  const SUPABASE_ANON_KEY = 'sb_publishable_IQ_JH3MqiCTQ7cCHBMM-JA_apgiF1O5';
+  const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const displayedEmotions = new Set();
+
+  function extractSubjectEmotion(text) {
+    if (text.includes('介護') || text.includes('疲れ')) return '💬 家族が追い詰められるのが怖い';
+    if (text.includes('仕事') || text.includes('時間') || text.includes('役所')) return '💬 自分が仕事を休むのがつらい';
+    if (text.includes('お金') || text.includes('低所得') || text.includes('非正規')) return '💬 生活が苦しい人が取り残されるのが不安';
+    if (text.includes('現場') || text.includes('当事者')) return '💬 現場の声が無視されるのが心配';
+    if (text.includes('書類') || text.includes('手続き')) return '💬 手続きが複雑で諦めてしまうのがつらい';
+    const clean = text.replace(/^(ただ、|さらに、)/, '');
+    return '💬 ' + clean.slice(0, 14) + (clean.length > 14 ? '…が心配' : '');
+  }
+
+  function renderRealBubble(item, prepend = false) {
+    const targetField = document.getElementById('bubble-field');
+    if (!targetField) return;
+    const emotionKey = item.emotion_tag || extractSubjectEmotion(item.full_text);
+    if (displayedEmotions.has(emotionKey)) return;
+    displayedEmotions.add(emotionKey);
+    const bubble = document.createElement('div');
+    const typeClass = item.type === 'root' ? 'type-red' : 'type-green';
+    const tagClass = item.type === 'root' ? 'bubble-tag-red' : 'bubble-tag-green';
+    bubble.className = 'voice-bubble ' + typeClass;
+    bubble.innerHTML = '<div class="bubble-meta"><span class="' + tagClass + '">' + emotionKey + '</span></div><div style="color:#e2e8f0; font-size:0.76rem;">' + escapeHtml(item.full_text) + '</div>';
+    if (prepend) targetField.prepend(bubble);
+    else targetField.appendChild(bubble);
+  }
+
+  async function loadVoices(policyId) {
+    const targetField = document.getElementById('bubble-field');
+    if (targetField) targetField.innerHTML = '';
+    displayedEmotions.clear();
+
+    // 1. まず初期サンプルバブルを即座に右画面へ表示（通信待ちで空になるのを防ぐ）
+    renderRealBubble({ type: 'root', full_text: 'ただ、立場の弱い人や低所得の世帯が取り残されない仕組みがあるなら' });
+    renderRealBubble({ type: 'cost', full_text: 'さらに、面倒な書類手続きや窓口に何度も通う時間コストが増えないなら' });
+
+    // 2. sbClient.から過去のリアル投稿があれば追加で浮かべる
+    try {
+      const { data } = await sbClient..from('voices').select('*').eq('policy_id', policyId).order('created_at', { ascending: false }).limit(30);
+      if (data && data.length > 0) {
+        data.forEach(row => renderRealBubble(row));
+      }
+    } catch (e) {
+      console.log('sbClient.読み込みスキップ:', e);
+    }
+  }
+
+  try {
+    sbClient..channel('public:voices').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'voices' }, payload => {
+      if (payload.new.policy_id === currentPolicyId) renderRealBubble(payload.new, true);
+    }).subscribe();
+  } catch (e) {
+    console.log('Realtime接続スキップ:', e);
+  }
+
+
+    async function addCustom(type) {
+    const input = document.getElementById('input-' + type);
+    const rawVal = input ? input.value.trim() : '';
+    if (!rawVal) return;
+
+    const prefix = type === 'root' ? 'ただ、' : 'さらに、';
+    const cleanBody = rawVal.replace(/^(ただ|ただし|さらに)[、,\s]*/, '');
+    const fullText = prefix + cleanBody;
+    const emotionTag = extractSubjectEmotion(fullText);
+
+    // 自分のカスタムリストに追加して文を更新
+    if (type === 'root') customRoots.push(fullText);
+    else customCosts.push(fullText);
+
+    // 左画面の選択肢リストに「自分の言葉」ボタンを追加
+    const listEl = document.getElementById(type + '-list');
+    if (listEl) {
+      const btn = document.createElement('button');
+      btn.className = 'chip-btn ' + (type === 'root' ? 'active-red' : 'active-green');
+      const prefixClass = type === 'root' ? 'prefix-red' : 'prefix-green';
+      btn.innerHTML = `<div><span class="my-tag">自分の言葉</span><span class="${prefixClass}">${prefix}</span><span>${escapeHtml(cleanBody)}</span></div>`;
+      btn.onclick = () => {
+        const activeClass = type === 'root' ? 'active-red' : 'active-green';
+        btn.classList.toggle(activeClass);
+        if (btn.classList.contains(activeClass)) {
+          if (type === 'root') customRoots.push(fullText);
+          else customCosts.push(fullText);
+        } else {
+          if (type === 'root') customRoots = customRoots.filter(t => t !== fullText);
+          else customCosts = customCosts.filter(t => t !== fullText);
+        }
+        updateSentence();
+      };
+      listEl.appendChild(btn);
+    }
+
+    input.value = '';
+    updateSentence();
+
+    // 右画面に即時描画し、sbClient.へ保存（重複時は新規作成せず既存バブルを光らせる）
+    renderRealBubble({ type: type, emotion_tag: emotionTag, full_text: fullText }, true);
+    await saveVoiceTosbClient.(currentPolicyId, type, emotionTag, fullText);
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  async function saveVoiceTosbClient.(policyId, type, emotionTag, fullText) {
+    try {
+      const { error } = await sbClient.
+        .from('voices')
+        .insert([{ policy_id: policyId, type: type, emotion_tag: emotionTag, full_text: fullText }]);
+      if (error) console.error('sbClient.保存エラー:', error);
+    } catch (err) {
+      console.error('通信エラー:', err);
+    }
+  }
+
+  // e-Gov公式パブリックコメントRSSの自動取得 ＆ プルダウン連動
+  let egovItems = [];
+  async function initEgovPolicies() {
+    const statusEl = document.getElementById('egov-status');
+    const selectEl = document.getElementById('live-agenda-select');
+    const egovRss = 'https://public-comment.e-gov.go.jp/rss/pcm_list.xml';
+    const proxyUrl = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(egovRss);
+
+  try {
+    const res = await fetch(proxyUrl);
+
+      const data = await res.json();
+      if (data.status === 'ok' && data.items && data.items.length > 0) {
+        egovItems = data.items.slice(0, 10).map((item, idx) => ({
+          id: 'egov_' + idx + '_' + item.title.slice(0, 10),
+          title: item.title.replace(/【.*?】/g, '').trim(),
+          org: item.author || '関係府省庁'
+        }));
+        statusEl.textContent = '🟢 国の公式パブリックコメント（e-Gov）リアルタイム連動中';
+      } else {
+        throw new Error('RSS empty');
+      }
+    } catch (e) {
+      // 通信制限時用のリアル政策フォールバック
+      egovItems = [
+        { id: 'policy_childcare_2026', title: '育児・介護休業法施行規則の一部改正案（柔軟な働き方の措置義務化）', org: '厚生労働省' },
+        { id: 'policy_ai_guideline_2026', title: 'AI事業者ガイドライン改定案に関する意見募集', org: '総務省・経済産業省' },
+        { id: 'policy_regional_transport_2026', title: '地域公共交通の活性化及び再生に関する基本方針の変更案', org: '国土交通省' }
+      ];
+      statusEl.textContent = '🟡 政策アーカイブモード（オフライン・デモ対応済み）';
+    }
+
+    selectEl.innerHTML = egovItems.map((item, idx) =>
+      `<option value="${idx}">【${escapeHtml(item.org)}】${escapeHtml(item.title)}</option>`
+    ).join('');
+
+    selectEl.onchange = () => selectAgenda(Number(selectEl.value));
+    selectAgenda(0);
+  }
+
+  function selectAgenda(index) {
+    const item = egovItems[index];
+    if (!item) return;
+    currentPolicyId = item.id;
+    document.getElementById('t-title').textContent = '【意見募集中】' + item.title;
+    document.getElementById('t-base').textContent = '「' + item.title + '」の政策を進めてほしい';
+    loadVoices(currentPolicyId);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setLevel('normal');
+    initEgovPolicies();
+  });
+</script>
+</body>
+</html>
+
+
+
