@@ -391,3 +391,46 @@ window.onload = () => {
 </script>
 </body>
 </html>
+window.onload = function() {
+  const savedLang = localStorage.getItem("pubcome_lang") || "en";
+  const rawLogs = localStorage.getItem("pubcome_custom_logs");
+  if (rawLogs) {
+    try {
+      const logs = JSON.parse(rawLogs);
+      if (logs.pain || logs.wish) {
+        DATA.en.agendas.unshift({
+          title: "[✨ From Your Dialogue] Personal Policy Proposal",
+          sum: `Context: ${logs.context || "Citizen"} / Challenge: ${logs.pain || ""}`,
+          easy: logs.wish || "Please create a system where people can live without anxiety.",
+          norm: `Regarding "${logs.pain || "daily challenges"}", please establish fair institutional support so citizens can achieve "${logs.wish || "a stable life"}".`,
+          hard: `To address structural barriers surrounding "${logs.pain || "lived precarity"}", statutory eligibility criteria and administrative procedures must be reformed to guarantee "${logs.wish || "equitable social security"}".`,
+          tada: [
+            `Provided that people facing "${logs.pain || "these realities"}" are not left behind`,
+            "Provided that frontline lived experiences shape actual operational rules"
+          ],
+          sara: [
+            "Furthermore, if burdensome paperwork and time costs do not increase",
+            "Furthermore, if accessible guidance is available without stigma"
+          ]
+        });
+        DATA.ja.agendas.unshift({
+          title: "【✨ 対話から生まれたテーマ】あなたの経験に基づく政策提案",
+          sum: `背景：${logs.context || "市民"} ／ 課題：${logs.pain || ""}`,
+          easy: logs.wish || "不安を抱えずに安心して暮らせる仕組みにしてほしい。",
+          norm: `「${logs.pain || "日々の課題"}」という現場の実態を踏まえ、「${logs.wish || "安心できる生活"}」が実現するよう支援制度を整備してほしい。`,
+          hard: `「${logs.pain || "生活上の構造的課題"}」の解消に向け、当事者の実態に即した支給要件の緩和および手続きの簡素化を法制化し、「${logs.wish || "持続可能な生活保障"}」を担保すべきである。`,
+          tada: [
+            `ただ、「${logs.pain || "こうした状況"}」にある当事者が取り残されない仕組みがあるなら`,
+            "ただ、現場で暮らす人の実態が実際の運用ルールに反映されるなら"
+          ],
+          sara: [
+            "さらに、面倒な書類手続きや窓口に通う時間コストが増えないなら",
+            "さらに、責められずにわかりやすい言葉で相談できる環境が整うなら"
+          ]
+        });
+        agIdx = 0;
+      }
+    } catch (e) {}
+  }
+  setLang(savedLang);
+};
