@@ -301,6 +301,30 @@ handleSend = function() {
   }
   _origSend();
 };
+  isExclusionary = function(t) {
+  return /immigrant|foreigner|refugee|too many|take my job|took my job|steal|get rid of|kick out|go back|hate |blame |always .* (take|ruin|destroy)|外国人|移民|難民|多すぎる|出ていけ|追い出せ|奪う|奪われる|のせいで|邪魔|嫌い/i.test(t);
+};
+
+const _origSend = handleSend;
+handleSend = function() {
+  const inp = document.getElementById("user-input");
+  const txt = inp.value.trim();
+  if (txt && !done && isExclusionary(txt) && turn <= 3) {
+    addMsg(txt, "user");
+    inp.value = "";
+    if (!userLogs.mood) userLogs.mood = txt;
+    userLogs.pain = txt;
+    setTimeout(() => {
+      addMsg(lang === "en"
+        ? "I see, that's how you're feeling about it.\nIs there anyone around you who comforts you or listens when you feel that way?"
+        : "そう感じているんだね。\nその気持ちを慰めてくれたり、そばで話を聞いてくれたりする人はいる？", "assistant");
+      turn = 3;
+    }, 400);
+    return;
+  }
+  _origSend();
+};
+
 </script>
 </body>
 </html>
