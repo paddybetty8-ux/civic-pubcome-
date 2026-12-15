@@ -288,7 +288,7 @@ async function send() {
     document.getElementById("chat").appendChild(typing);
 
     try {
-      const res = await fetch(`https://googleapis.com{encodeURIComponent(apiKey)}`, {
+     const res = await fetch(`https://googleapis.com{encodeURIComponent(apiKey)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
