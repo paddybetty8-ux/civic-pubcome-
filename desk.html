@@ -3,469 +3,391 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Philosophy = Innate Goodness | Co-Editing Public Comment Desk</title>
+<title>Philosophy = Innate Goodness | Co-Editing Desk</title>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 0; background: #f0f4f8; color: #222; display: flex; flex-direction: column; height: 100vh; }
-  header { background: #1e293b; color: #fff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
-  header h1 { font-size: 1.02rem; margin: 0; }
-  .header-right { display: flex; align-items: center; gap: 10px; }
-  .header-right a { color: #93c5fd; text-decoration: none; font-size: 0.85rem; }
-  .lang-btn { padding: 4px 10px; border: 1px solid #60a5fa; background: transparent; color: #93c5fd; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: bold; }
-  .lang-btn.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
-
-  .main-container { display: flex; flex: 1; overflow: hidden; }
-  .left-pane { width: 58%; padding: 20px; overflow-y: auto; background: #fff; border-right: 1px solid #cbd5e1; }
-  .pane-label { font-size: 0.75rem; font-weight: bold; color: #64748b; margin-bottom: 6px; letter-spacing: 0.03em; }
-  .agenda-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 16px; }
-  .agenda-box h2 { font-size: 1.02rem; margin: 4px 0 10px 0; color: #0f172a; }
-  select { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #94a3b8; font-size: 0.9rem; background: #fff; }
-  
-  .level-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; font-size: 0.85rem; }
-  .level-btn { padding: 5px 12px; border: 1px solid #94a3b8; background: #fff; border-radius: 14px; cursor: pointer; font-size: 0.8rem; transition: 0.15s; }
-  .level-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; font-weight: bold; }
-  .level-hint { font-size: 0.78rem; color: #0284c7; background: #e0f2fe; padding: 3px 8px; border-radius: 6px; }
-
-  .opinion-preview { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 10px; padding: 14px; margin-bottom: 18px; }
-  .opinion-preview h3 { font-size: 0.9rem; margin: 0 0 8px 0; color: #b45309; }
-  #final-text { font-size: 0.98rem; line-height: 1.7; font-weight: bold; color: #1e293b; white-space: pre-wrap; }
-
-  .step-section { border-top: 1px solid #e2e8f0; padding-top: 14px; margin-top: 14px; }
-  .step-section h4 { margin: 0 0 6px 0; font-size: 0.95rem; color: #0f172a; }
-  .step-desc { font-size: 0.8rem; color: #64748b; margin: 0 0 10px 0; }
-  
-  .chip-btn { display: block; width: 100%; text-align: left; padding: 9px 12px; margin-bottom: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; font-size: 0.85rem; transition: 0.15s; }
-  .chip-btn:hover { background: #e2e8f0; }
-  .chip-btn.selected { background: #dbeafe; border-color: #2563eb; color: #1e40af; font-weight: bold; }
-
-  .tax-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .tax-btn { padding: 8px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; font-size: 0.8rem; text-align: left; }
-  .tax-btn.selected { background: #fef3c7; border-color: #d97706; font-weight: bold; }
-
-  .custom-input-row { display: flex; gap: 6px; margin-top: 8px; }
-  .custom-input-row input { flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.85rem; }
-  .add-bubble-btn { padding: 8px 12px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: bold; white-space: nowrap; }
-
-  .submit-btn { width: 100%; padding: 14px; background: #16a34a; color: #fff; border: none; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 20px; }
-
-  .right-pane { width: 42%; background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 100%); padding: 20px; position: relative; overflow: hidden; display: flex; flex-direction: column; }
-  .live-badge { display: inline-block; background: #ef4444; color: #fff; font-size: 0.7rem; font-weight: bold; padding: 2px 8px; border-radius: 10px; margin-bottom: 6px; width: fit-content; }
-  .right-pane h3 { font-size: 1rem; margin: 0 0 6px 0; color: #0369a1; }
-  .right-desc { font-size: 0.8rem; color: #475569; margin: 0 0 12px 0; }
-  #bubble-stage { flex: 1; position: relative; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 20px; }
-  .bubble { background: rgba(255, 255, 255, 0.92); border: 1px solid #bae6fd; border-radius: 20px; padding: 12px 16px; font-size: 0.85rem; color: #0c4a6e; box-shadow: 0 4px 10px rgba(2, 132, 199, 0.1); animation: floatUp 0.5s ease-out; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f0f4f8; color: #222; display: flex; flex-direction: column; height: 100vh; }
+  header { background: #1e293b; color: #fff; padding: 11px 18px; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { font-size: 1rem; margin: 0; }
+  .h-right { display: flex; align-items: center; gap: 10px; }
+  .h-right a { color: #93c5fd; text-decoration: none; font-size: 0.85rem; }
+  .l-btn { padding: 4px 10px; border: 1px solid #60a5fa; background: transparent; color: #93c5fd; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.8rem; }
+  .l-btn.active { background: #3b82f6; color: #fff; }
+  .wrap { display: flex; flex: 1; overflow: hidden; }
+  .left { width: 58%; padding: 18px; overflow-y: auto; background: #fff; border-right: 1px solid #cbd5e1; }
+  .box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+  .box h2 { font-size: 1rem; margin: 4px 0 8px 0; color: #0f172a; }
+  select { width: 100%; padding: 7px; border-radius: 6px; border: 1px solid #94a3b8; font-size: 0.88rem; }
+  .lv-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 10px 0; font-size: 0.84rem; }
+  .lv-btn { padding: 5px 11px; border: 1px solid #94a3b8; background: #fff; border-radius: 14px; cursor: pointer; font-size: 0.8rem; }
+  .lv-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; font-weight: bold; }
+  .lv-tag { font-size: 0.76rem; color: #0369a1; background: #e0f2fe; padding: 3px 8px; border-radius: 6px; }
+  .preview { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+  .preview h3 { font-size: 0.88rem; margin: 0 0 6px 0; color: #b45309; }
+  #final-text { font-size: 0.96rem; line-height: 1.65; font-weight: bold; color: #1e293b; white-space: pre-wrap; }
+  .sec { border-top: 1px solid #e2e8f0; padding-top: 12px; margin-top: 12px; }
+  .sec h4 { margin: 0 0 4px 0; font-size: 0.92rem; }
+  .desc { font-size: 0.78rem; color: #64748b; margin: 0 0 8px 0; }
+  .chip { display: block; width: 100%; text-align: left; padding: 8px 11px; margin-bottom: 5px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; font-size: 0.84rem; }
+  .chip.selected { background: #dbeafe; border-color: #2563eb; color: #1e40af; font-weight: bold; }
+  .t-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .t-btn { padding: 8px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; font-size: 0.78rem; text-align: left; }
+  .t-btn.selected { background: #fef3c7; border-color: #d97706; font-weight: bold; }
+  .add-row { display: flex; gap: 6px; margin-top: 6px; }
+  .add-row input { flex: 1; padding: 7px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.84rem; }
+  .add-btn { padding: 7px 12px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: bold; }
+  .sub-btn { width: 100%; padding: 13px; background: #16a34a; color: #fff; border: none; border-radius: 10px; font-size: 0.96rem; font-weight: bold; cursor: pointer; margin-top: 16px; }
+  .right { width: 42%; background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 100%); padding: 18px; display: flex; flex-direction: column; overflow: hidden; }
+  .badge { background: #ef4444; color: #fff; font-size: 0.7rem; font-weight: bold; padding: 2px 8px; border-radius: 10px; width: fit-content; margin-bottom: 6px; }
+  .right h3 { font-size: 0.98rem; margin: 0 0 4px 0; color: #0369a1; }
+  #bubbles { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 16px; }
+  .bubble { background: #fff; border: 1px solid #bae6fd; border-radius: 18px; padding: 10px 14px; font-size: 0.83rem; color: #0c4a6e; box-shadow: 0 3px 8px rgba(2,132,199,0.08); }
   .bubble.mine { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
-  @keyframes floatUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
 </style>
 </head>
 <body>
 
 <header>
-  <h1 id="ui-header-title">Sentence Co-Editing & Public Comment Desk</h1>
-  <div class="header-right">
-    <button id="btn-en" class="lang-btn active" onclick="switchLang('en')">English</button>
-    <button id="btn-ja" class="lang-btn" onclick="switchLang('ja')">日本語</button>
-    <a id="ui-back-link" href="CHAT.html">← Back to Dialogue</a>
+  <h1 id="u-title">Sentence Co-Editing & Public Comment Desk</h1>
+  <div class="h-right">
+    <button id="b-en" class="l-btn active" onclick="setLang('en')">English</button>
+    <button id="b-ja" class="l-btn" onclick="setLang('ja')">日本語</button>
+    <a id="u-back" href="CHAT.html">← Back to Dialogue</a>
   </div>
 </header>
 
-<div class="main-container">
-  <div class="left-pane">
-    <div id="ui-left-label" class="pane-label">LEFT PANE: CO-EDITING DESK FOR YOUR OWN WORDS</div>
-    
-    <div class="agenda-box">
-      <div id="ui-agenda-badge" style="font-size:0.8rem; color:#0284c7; font-weight:bold;">🏛 Related Bills & Policy Agendas Matched to Your Dialogue</div>
-      <h2 id="agenda-title">Loading...</h2>
-      <select id="agenda-select" onchange="onSelectAgenda()"></select>
-      <p id="agenda-summary" style="font-size:0.8rem; color:#475569; margin:8px 0 0 0;"></p>
+<div class="wrap">
+  <div class="left">
+    <div class="box">
+      <div id="u-ag-lbl" style="font-size:0.78rem; color:#0284c7; font-weight:bold;"></div>
+      <h2 id="ag-title"></h2>
+      <select id="ag-sel" onchange="onAgChange()"></select>
+      <p id="ag-sum" style="font-size:0.78rem; color:#475569; margin:6px 0 0 0;"></p>
     </div>
 
-    <div class="level-row">
-      <span id="ui-level-label">📖 Language Register:</span>
-      <button id="lv-easy" class="level-btn active" onclick="setLevel('easy', this)">Simple (Everyday)</button>
-      <button id="lv-normal" class="level-btn" onclick="setLevel('normal', this)">Standard (Civic)</button>
-      <button id="lv-hard" class="level-btn" onclick="setLevel('hard', this)">Detailed (Policy/Legal)</button>
-      <span id="level-hint" class="level-hint">Plain daily words</span>
+    <div class="lv-row">
+      <span id="u-lv-lbl"></span>
+      <button id="lv-easy" class="lv-btn active" onclick="setLv('easy',this)"></button>
+      <button id="lv-norm" class="lv-btn" onclick="setLv('norm',this)"></button>
+      <button id="lv-hard" class="lv-btn" onclick="setLv('hard',this)"></button>
+      <span id="lv-hint" class="lv-tag"></span>
     </div>
 
-    <div class="opinion-preview">
-      <h3 id="ui-preview-title">✍ Your Assembled Public Opinion (Built Strictly in Your Own Words)</h3>
-      <div id="final-text">Loading...</div>
+    <div class="preview">
+      <h3 id="u-prev"></h3>
+      <div id="final-text"></div>
     </div>
 
-    <div class="step-section">
-      <h4 id="ui-step1-title">🌱 Step 1: Grow Institutional Conditions with "Provided that..."</h4>
-      <p id="ui-step1-desc" class="step-desc">Choose a condition from your dialogue or write your own. Your words also float up as a bubble on the right.</p>
-      <div id="step1-chips"></div>
-      <div class="custom-input-row">
-        <input type="text" id="custom-tada" placeholder="Provided that...">
-        <button id="ui-add1-btn" class="add-bubble-btn" onclick="addCustomCondition('tada')">Add & Float</button>
+    <div class="sec">
+      <h4 id="u-s1"></h4>
+      <p id="u-s1d" class="desc"></p>
+      <div id="s1-chips"></div>
+      <div class="add-row">
+        <input type="text" id="in-tada">
+        <button id="u-add1" class="add-btn" onclick="addCust('tada')"></button>
       </div>
     </div>
 
-    <div class="step-section">
-      <h4 id="ui-step2-title">💴 Step 2: Acceptable Tax / Financial Burden</h4>
-      <p id="ui-step2-desc" class="step-desc">Select the upper limit of financial contribution you find acceptable to realize this policy.</p>
-      <div id="tax-grid" class="tax-grid"></div>
+    <div class="sec">
+      <h4 id="u-s2"></h4>
+      <p id="u-s2d" class="desc"></p>
+      <div id="t-grid" class="t-grid"></div>
     </div>
 
-    <div class="step-section">
-      <h4 id="ui-step3-title">⏳ Step 3: Conditions on Non-Monetary Civic Costs</h4>
-      <p id="ui-step3-desc" class="step-desc">Select conditions regarding daily life burdens such as paperwork, mental stress, or time costs.</p>
-      <div id="step3-chips"></div>
-      <div class="custom-input-row">
-        <input type="text" id="custom-sarani" placeholder="Furthermore, if...">
-        <button id="ui-add3-btn" class="add-bubble-btn" onclick="addCustomCondition('sarani')">Add & Float</button>
+    <div class="sec">
+      <h4 id="u-s3"></h4>
+      <p id="u-s3d" class="desc"></p>
+      <div id="s3-chips"></div>
+      <div class="add-row">
+        <input type="text" id="in-sara">
+        <button id="u-add3" class="add-btn" onclick="addCust('sara')"></button>
       </div>
     </div>
 
-    <button id="ui-submit-btn" class="submit-btn" onclick="copyAndFinish()">Submit & Copy This Opinion Statement</button>
+    <button id="u-sub" class="sub-btn" onclick="copyDone()"></button>
   </div>
 
-  <div class="right-pane">
-    <span id="ui-live-badge" class="live-badge">LIVE: Civic Conditions Floating in Real Time</span>
-    <h3 id="ui-right-title">🫧 Words Proposed by Others (Diverse Lived Perspectives)</h3>
-    <p id="ui-right-desc" class="right-desc">Conditional phrases written by citizens from different daily realities float up here.</p>
-    <div id="bubble-stage"></div>
+  <div class="right">
+    <span id="u-live" class="badge"></span>
+    <h3 id="u-rtitle"></h3>
+    <p id="u-rdesc" class="desc"></p>
+    <div id="bubbles"></div>
   </div>
 </div>
 
 <script>
-const CONTENT = {
+const DATA = {
   en: {
-    headerTitle: "Sentence Co-Editing & Public Comment Desk (Dialogue-Linked)",
-    backLink: "← Back to Dialogue",
-    leftLabel: "LEFT PANE: CO-EDITING DESK FOR YOUR OWN WORDS",
-    agendaBadge: "🏛 Related Bills & Policy Agendas Matched to Your Dialogue",
-    levelLabel: "📖 Language Register:",
-    lvEasy: "Simple (Everyday)",
-    lvNormal: "Standard (Civic)",
-    lvHard: "Detailed (Policy/Legal)",
-    hints: {
-      easy: "Plain, heartfelt daily words",
-      normal: "Clear civic proposal style",
-      hard: "Specific institutional & statutory terms"
-    },
-    previewTitle: "✍ Your Assembled Public Opinion (Built Strictly in Your Own Words)",
-    step1Title: "🌱 Step 1: Grow Institutional Conditions with \"Provided that...\"",
-    step1Desc: "Choose a condition surfaced from your dialogue or write your own. Your words also float up on the right.",
-    phTada: "Provided that...",
-    addBtn: "Add & Float",
-    step2Title: "💴 Step 2: Acceptable Tax / Financial Burden",
-    step2Desc: "Select the upper limit of financial contribution you find acceptable to realize this policy.",
-    taxes: [
-      "$0 extra (reallocate existing tax budgets)",
-      "Up to $10/month (modest shared contribution)",
-      "Up to $50/month (with strong social safety nets)",
-      "Opposed even with conditions (cannot support)"
-    ],
-    step3Title: "⏳ Step 3: Conditions on Non-Monetary Civic Costs",
-    step3Desc: "Select conditions regarding daily life burdens such as paperwork, mental stress, or time costs.",
-    phSarani: "Furthermore, if...",
-    submitBtn: "Submit & Copy This Opinion Statement",
-    liveBadge: "LIVE: Civic Conditions Floating in Real Time",
-    rightTitle: "🫧 Words Proposed by Others (Diverse Lived Perspectives)",
-    rightDesc: "Conditional phrases written by people from different daily realities float up here.",
-    copyAlert: "Your completed public opinion statement has been copied to the clipboard!",
-    taxPrefix: "with respect to financial burden (",
-    taxSuffix: "),",
+    title: "Sentence Co-Editing & Public Comment Desk",
+    back: "← Back to Dialogue",
+    agLbl: "🏛 Matched Policy Agendas (Select Attribute / Bill):",
+    lvLbl: "📖 Register:",
+    lvEasy: "Simple (Everyday)", lvNorm: "Standard (Civic)", lvHard: "Detailed (Legal/Policy)",
+    hints: { easy: "Plain daily feelings", norm: "Clear administrative proposal", hard: "Statutory & institutional criteria" },
+    prev: "✍ Your Assembled Opinion (Built Strictly in Your Own Words)",
+    s1: "🌱 Step 1: Add Institutional Condition ('Provided that...')",
+    s1d: "Select a condition or write your own to float it on the right.",
+    ph1: "Provided that...", add: "Add & Float",
+    s2: "💴 Step 2: Acceptable Tax / Financial Burden",
+    s2d: "Choose the upper limit of shared financial contribution.",
+    taxes: ["$0 extra (reallocate budgets)", "Up to $10/month", "Up to $50/month (with strong safety net)", "Opposed even with conditions"],
+    s3: "⏳ Step 3: Non-Monetary Civic Cost Condition ('Furthermore, if...')",
+    s3d: "Select conditions on paperwork, time cost, or emotional burden.",
+    ph3: "Furthermore, if...",
+    sub: "Submit & Copy Opinion Statement",
+    live: "LIVE: Real-Time Civic Conditions",
+    rtitle: "🫧 Diverse Perspectives Floating Live",
+    rdesc: "Conditional phrases proposed by citizens from different backgrounds.",
+    alert: "Copied your completed public comment statement!",
+    tPre: "with respect to financial burden (", tSuf: "),",
     bubbles: [
-      "Provided that marginalized people and low-income households are not left behind",
-      "Furthermore, if burdensome paperwork and repeated office visits do not increase time costs",
-      "Provided that frontline workers and directly affected citizens shape operational rules",
-      "Furthermore, if clear guidance is accessible via smartphones without legal jargon"
+      "Provided that low-income and precarious workers are not left behind",
+      "Furthermore, if burdensome paperwork and repeated office visits are eliminated",
+      "Provided that multilingual plain-language support is guaranteed locally",
+      "Furthermore, if anonymous, stigma-free counseling is accessible online"
     ],
     agendas: [
       {
-        title: "[Labor & Social Security] Income Protection & Shift-Reduction Compensation for Non-Regular Workers",
-        summary: "Protects single-person households and part-time workers from sudden shift cuts or illness-related income loss.",
-        base_easy: "Even if my shifts get cut or I get sick, I want a safety net so I can rest without worrying about losing my home.",
-        base_normal: "Please clarify leave compensation standards for non-regular workers facing sudden shift reductions to secure basic living stability.",
-        base_hard: "Establish mandatory employer-funded leave allowances and streamlined emergency housing grants for precarious and gig-economy workers regardless of contract tenure.",
-        tada_options: [
-          "Provided that marginalized non-regular workers and single-person households are not left behind",
-          "Provided that fair support is guaranteed regardless of employment length or contract type"
-        ],
-        sarani_options: [
-          "Furthermore, if burdensome paperwork and repeated visits to government offices do not increase time costs",
-          "Furthermore, if online applications and multilingual plain-language support are available locally"
-        ]
+        title: "[1. Labor & Housing] Income & Rent Safety Net for Irregular Workers",
+        sum: "Protects single-person households and part-time workers from sudden shift cuts.",
+        easy: "Even if my shifts get cut or I get sick, I want to rest without losing my home.",
+        norm: "Please clarify leave allowances and emergency rent aid for non-regular workers facing shift reductions.",
+        hard: "Mandate employer-funded leave compensation and relax asset-testing thresholds under the Housing Security Benefit Act regardless of contract tenure.",
+        tada: ["Provided that non-regular workers and single households are not excluded", "Provided that frontline realities shape operational eligibility rules"],
+        sara: ["Furthermore, if applications are completed online without complex forms", "Furthermore, if rapid disbursement prevents housing loss before crisis"]
       },
       {
-        title: "[Child & Youth Policy] Housing & Daily Living Support Under the Child and Youth Empowerment Act",
-        summary: "Comprehensive living and housing security measures for young adults facing economic precarity.",
-        base_easy: "Please build a society where young people can live with peace of mind without worrying about rent or daily meals.",
-        base_normal: "Please strengthen housing benefits and early financial counseling for vulnerable youth and single-person households.",
-        base_hard: "Relax asset-testing thresholds and job-search mandates under the Housing Security Benefit system to prevent housing loss among low-income young adults.",
-        tada_options: [
-          "Provided that young people with lived financial precarity are genuinely reflected in operational rules",
-          "Provided that support is delivered rapidly before housing stability collapses"
-        ],
-        sarani_options: [
-          "Furthermore, if privacy is protected and citizens can apply online without stigma or complicated forms",
-          "Furthermore, if local counselors explain options in plain, accessible language"
-        ]
+        title: "[2. Care & Family] Time-Saving Childcare & Eldercare Support Reform",
+        sum: "Reduces administrative and daytime burden on working caregivers.",
+        easy: "I want care support that I can use without taking unpaid days off just for paperwork.",
+        norm: "Please digitize childcare and eldercare benefit applications to reduce caregiver time costs.",
+        hard: "Institutionalize one-stop digital eligibility verification and expand respite care subsidies under the Child and Family Care Leave framework.",
+        tada: ["Provided that working caregivers are not penalized by rigid daytime office hours", "Provided that family care realities are reflected in local service design"],
+        sara: ["Furthermore, if repeated document submissions are eliminated", "Furthermore, if local counselors guide families in plain language"]
+      },
+      {
+        title: "[3. Multicultural] Plain-Language & Multilingual Public Service Access",
+        sum: "Ensures residents with diverse linguistic roots can access public support fairly.",
+        easy: "Please explain important city rules and support in simple words and multiple languages.",
+        norm: "Please standardize multilingual and plain-Japanese/English guides across municipal counters.",
+        hard: "Mandate certified community interpreter access and plain-language statutory notices across healthcare, housing, and social security administration.",
+        tada: ["Provided that tax-paying residents are never excluded due to language barriers", "Provided that diverse community voices participate in rule-making"],
+        sara: ["Furthermore, if smartphone translation and human guidance are paired", "Furthermore, if applicants face zero discrimination or stigma"]
+      },
+      {
+        title: "[4. Youth & Mental Health] Low-Barrier Counseling & Living Support",
+        sum: "Provides early, stigma-free mental health and living aid for isolated youth.",
+        easy: "I want a safe place to ask for help early before feeling completely overwhelmed.",
+        norm: "Please expand free, confidential mental health counseling and early living grants for youth.",
+        hard: "Establish continuous municipal funding for anonymous, low-threshold youth counseling centers linked directly to emergency housing and tuition relief.",
+        tada: ["Provided that isolated youth can access support without parental or employer stigma", "Provided that lived youth perspectives guide service operation"],
+        sara: ["Furthermore, if 24/7 text-based intake is available alongside in-person care", "Furthermore, if financial aid requires minimal documentation"]
       }
     ]
   },
   ja: {
-    headerTitle: "一文添削・リアルパブリックコメント連動システム（対話連携版）",
-    backLink: "← 対話に戻る",
-    leftLabel: "左画面：あなたの言葉を添削するデスク",
-    agendaBadge: "🏛 対話内容に関連する法案・国会の議題",
-    levelLabel: "📖 言葉のむずかしさ：",
-    lvEasy: "やさしい（日常語）",
-    lvNormal: "ふつう（意見書向け）",
-    lvHard: "くわしい（制度・専門表現）",
-    hints: {
-      easy: "誰にでも伝わる素直な日常の言葉",
-      normal: "行政に届きやすい標準的な意見表現",
-      hard: "具体的な制度要件・法的観点を含む表現"
-    },
-    previewTitle: "✍ あなたの添削で完成する意見文（自分の言葉だけで組み立てます）",
-    step1Title: "🌱 ステップ①：「ただ、〜」で制度の条件を生やす",
-    step1Desc: "対話から抽出した条件を選ぶか、自分の言葉で書いてください。右画面にも新しい泡として浮かびます。",
-    phTada: "ただ、〇〇〇〇なら",
-    addBtn: "追加＆浮かべる",
-    step2Title: "💴 ステップ②：両立のための「税負担（お金）」はどこまで？",
-    step2Desc: "政策の実現と生活の安心を両立するための負担上限を選んでください。",
-    taxes: [
-      "0円ならいい（今の税金から配分を見直す）",
-      "月 1,000円以内なら（少しの負担増は受け入れる）",
-      "月 5,000円以内なら（手厚い社会保障とセットなら）",
-      "条件をつけても反対（この政策自体に賛成できない）"
-    ],
-    step3Title: "⏳ ステップ③：市民が負う「お金以外のコスト」の条件",
-    step3Desc: "手続きの手間、精神的負担、時間コストなど、生活側の条件を選んでください。",
-    phSarani: "さらに、〇〇〇〇なら",
-    submitBtn: "この添削文を提出する（コピー完了）",
-    liveBadge: "LIVE：みんなの条件がポコポコ浮かんでいます",
-    rightTitle: "🫧 他の人が提案した言葉（いろんな立場の視点）",
-    rightDesc: "自分とは違う生活環境や立場の人が書いた条件がリアルタイムに浮かび上がります。",
-    copyAlert: "完成したパブコメ意見文をクリップボードにコピーしました！",
-    taxPrefix: "税負担については「",
-    taxSuffix: "」という条件のもとで、",
+    title: "一文添削・パブリックコメント連動デスク",
+    back: "← 対話に戻る",
+    agLbl: "🏛 関連する政策テーマ（4つの属性モデルから切替可能）：",
+    lvLbl: "📖 言葉のむずかしさ：",
+    lvEasy: "やさしい（日常語）", lvNorm: "ふつう（意見書向け）", lvHard: "くわしい（制度・法的表現）",
+    hints: { easy: "素直な日常の言葉", norm: "行政に届く標準表現", hard: "具体的な制度要件・法的根拠を含む表現" },
+    prev: "✍ あなたの添削で完成する意見文（自分の言葉だけで組み立てます）",
+    s1: "🌱 ステップ①：「ただ、〜」で制度の条件を生やす",
+    s1d: "条件を選ぶか自分で書くと、右画面にも新しい泡として浮かびます。",
+    ph1: "ただ、〇〇〇〇なら", add: "追加＆浮かべる",
+    s2: "💴 ステップ②：両立のための「税負担（お金）」はどこまで？",
+    s2d: "政策実現と生活の安心を両立するための負担上限を選んでください。",
+    taxes: ["0円ならいい（今の税金から配分を見直す）", "月 1,000円以内なら（少しの負担増は許容）", "月 5,000円以内なら（手厚い社会保障とセット）", "条件をつけても反対"],
+    s3: "⏳ ステップ③：「お金以外のコスト」の条件（「さらに、〜」）",
+    s3d: "手続きの手間・時間コスト・精神的負担に関する条件を選んでください。",
+    ph3: "さらに、〇〇〇〇なら",
+    sub: "この添削文を提出する（コピー完了）",
+    live: "LIVE：みんなの条件がポコポコ浮かんでいます",
+    rtitle: "🫧 他の人が提案した言葉（多様な立場の視点）",
+    rdesc: "自分とは違う生活環境の人が書いた条件がリアルタイムに浮かびます。",
+    alert: "完成したパブコメ意見文をコピーしました！",
+    tPre: "税負担については「", tSuf: "」という条件のもとで、",
     bubbles: [
-      "ただ、立場の弱い人や低所得の世帯が取り残されない仕組みがあるなら",
+      "ただ、立場の弱い非正規雇用や単身世帯が取り残されない仕組みがあるなら",
       "さらに、面倒な書類手続きや窓口に何度も通う時間コストが増えないなら",
-      "ただ、現場で働く人や当事者の声が実際の運用ルールに反映されるなら",
-      "さらに、専門知識がなくてもスマホや地域の相談員で簡単に理解できるなら"
+      "ただ、やさしい多言語案内と公平な相談窓口が保障されるなら",
+      "さらに、プライバシーが守られ、責められずに相談できる環境が整うなら"
     ],
     agendas: [
       {
-        title: "【労働・社会保障】非正規雇用労働者の処遇改善・シフト減少時の休業補償制度",
-        summary: "シフトの急減や体調不良による収入減少から、単身世帯・非正規雇用者の生活基盤を守る支援策です。",
-        base_easy: "シフトが減ったり病気になったりしても、家賃や生活費に困らず安心して休める仕組みを作ってほしい。",
-        base_normal: "非正規雇用労働者のシフト減少時における休業手当の適用基準を明確化し、生活保障を強化してほしい。",
-        base_hard: "雇用形態や勤続年数に関わらず、事業主都合のシフト削減および傷病時における所得保障と緊急住居支援の要件緩和を制度化すべきである。",
-        tada_options: [
-          "ただ、立場の弱い非正規雇用や単身世帯が取り残されない仕組みがあるなら",
-          "ただ、契約期間や雇用形態に関わらず公平に支援を受けられるなら"
-        ],
-        sarani_options: [
-          "さらに、面倒な書類手続きや窓口に何度も通う時間コストが増えないなら",
-          "さらに、スマホひとつでオンライン申請と進捗確認が完結するなら"
-        ]
+        title: "【① 労働・住居】非正規雇用労働者のシフト減少補償・住居確保支援",
+        sum: "シフトの急減や体調不良から、単身世帯・非正規雇用者の生活基盤を守ります。",
+        easy: "シフトが減ったり病気になったりしても、家賃に困らず安心して休める仕組みにしてほしい。",
+        norm: "非正規雇用労働者のシフト減少時における休業手当の適用基準を明確化し、住居支援を強化してほしい。",
+        hard: "雇用形態や勤続年数に関わらず、事業主都合のシフト削減時の所得保障と、住居確保給付金の資産・求職要件の緩和を法制化すべきである。",
+        tada: ["ただ、立場の弱い非正規雇用や単身世帯が取り残されない仕組みがあるなら", "ただ、現場で働く当事者の実態が運用ルールに反映されるなら"],
+        sara: ["さらに、面倒な書類手続きや窓口に何度も通う時間コストが増えないなら", "さらに、生活が破綻する前の早い段階でスピード支給されるなら"]
       },
       {
-        title: "【こども・若者政策】こども・若者施策推進法に基づく住居・生活支援策",
-        summary: "経済的な不安定さを抱える若年単身層に対し、住居の確保や生活安定を支える包括的支援です。",
-        base_easy: "家賃が払えなくなる一歩手前の段階で、すぐに助けを求められるようにしてほしい。",
-        base_normal: "住居確保給付金の資産要件や申請書類を簡素化し、生活が破綻する前の早期支援につなげてほしい。",
-        base_hard: "住居確保給付金における求職活動要件の柔軟化およびオンライン申請の標準化により、低所得・若年単身層の居住安定を法的に担保すべきである。",
-        tada_options: [
-          "ただ、立場の弱い人や当事者の声が実際の運用ルールに反映されるなら",
-          "ただ、生活が破綻する前の早い段階でスピード感を持って支給されるなら"
-        ],
-        sarani_options: [
-          "さらに、専門知識がなくても地域の相談窓口等で分かりやすく案内されるなら",
-          "さらに、プライバシーが守られ、責められずに相談できる環境が整うなら"
-        ]
+        title: "【② 育児・介護】ケアラーの時間負担を減らす行政手続き・支援改革",
+        sum: "仕事と育児・介護を両立する家庭の手続き負担や時間コストを軽減します。",
+        easy: "手続きのために仕事を休まなくても、必要な育児や介護の助けを受けられるようにしてほしい。",
+        norm: "育児・介護関連の給付やサービス申請をオンライン化し、ケアラーの時間的・精神的負担を軽減してほしい。",
+        hard: "育児・介護休業法および関連支援制度において、マイナンバー連携による添付書類の原則廃止とレスパイトケア補助の拡充を制度化すべきである。",
+        tada: ["ただ、平日の昼間に役所へ行けないケアラーが取り残されないなら", "ただ、現場の介護・育児の実態に即した柔軟な運用がなされるなら"],
+        sara: ["さらに、毎年同じ書類を何度も提出する手間がなくなるなら", "さらに、地域の相談員がやさしい言葉で伴走してくれるなら"]
+      },
+      {
+        title: "【③ 多文化共生】やさしい日本語・多言語による公共サービス保障",
+        sum: "外国ルーツの住民が言葉の壁によって支援や医療から排除されない環境を整えます。",
+        easy: "大切なルールや助けの案内を、わかりやすい言葉やいろいろな国の言葉で伝えてほしい。",
+        norm: "行政窓口や医療・防災分野における多言語対応および「やさしい日本語」の標準化を推進してほしい。",
+        hard: "社会保障・医療・住居行政において、専門通訳の配置基準の明確化と平易な言語による法的通知の義務化を制度として担保すべきである。",
+        tada: ["ただ、言葉の違いによって地域住民が支援から排除されないなら", "ただ、多様なルーツを持つ当事者の意見が運用に反映されるなら"],
+        sara: ["さらに、スマホ案内と人の相談窓口の両方が使いやすい形で整うなら", "さらに、偏見や差別なく安心して相談できる環境が守られるなら"]
+      },
+      {
+        title: "【④ 若年層・メンタル】孤立を防ぐ低ハードル相談・生活支援",
+        sum: "限界を迎える前の若者が、責められず匿名でつながれる相談・生活支援を拡充します。",
+        easy: "心が限界になる前の段階で、責められずに安心して助けを求められる場所を増やしてほしい。",
+        norm: "若年層向けの無料・匿名メンタルヘルス相談と、早期の生活・就学支援を拡充してほしい。",
+        hard: "若年単身層および学生の孤立防止に向け、匿名チャット相談体制の恒久財源化と緊急生活給付・修学支援の接続を法的に整備すべきである。",
+        tada: ["ただ、孤立した若者が周囲に知られず安心して利用できるなら", "ただ、当事者の声をもとに相談のハードルが下げられるなら"],
+        sara: ["さらに、24時間いつでもスマホから気軽にアクセスできるなら", "さらに、複雑な審査書類なしで早期支援につながるなら"]
       }
     ]
   }
 };
 
-let lang = "en";
-let currentAgendaIdx = 0;
-let currentLevel = "easy";
-let selectedTadaIdx = 0;
-let customTadaText = "";
-let selectedTaxIdx = 0;
-let selectedSaraniIdx = 0;
-let customSaraniText = "";
+let lang = "en", agIdx = 0, lv = "easy", tIdx = 0, cTada = "", taxIdx = 0, sIdx = 0, cSara = "";
 
-function switchLang(newLang) {
-  lang = newLang;
-  document.getElementById("btn-en").classList.toggle("active", lang === "en");
-  document.getElementById("btn-ja").classList.toggle("active", lang === "ja");
+function setLang(l) {
+  lang = l;
+  document.getElementById("b-en").classList.toggle("active", l === "en");
+  document.getElementById("b-ja").classList.toggle("active", l === "ja");
+  const d = DATA[lang];
+  document.getElementById("u-title").textContent = d.title;
+  document.getElementById("u-back").textContent = d.back;
+  document.getElementById("u-ag-lbl").textContent = d.agLbl;
+  document.getElementById("u-lv-lbl").textContent = d.lvLbl;
+  document.getElementById("lv-easy").textContent = d.lvEasy;
+  document.getElementById("lv-norm").textContent = d.lvNorm;
+  document.getElementById("lv-hard").textContent = d.lvHard;
+  document.getElementById("lv-hint").textContent = d.hints[lv];
+  document.getElementById("u-prev").textContent = d.prev;
+  document.getElementById("u-s1").textContent = d.s1;
+  document.getElementById("u-s1d").textContent = d.s1d;
+  document.getElementById("in-tada").placeholder = d.ph1;
+  document.getElementById("u-add1").textContent = d.add;
+  document.getElementById("u-s2").textContent = d.s2;
+  document.getElementById("u-s2d").textContent = d.s2d;
+  document.getElementById("u-s3").textContent = d.s3;
+  document.getElementById("u-s3d").textContent = d.s3d;
+  document.getElementById("in-sara").placeholder = d.ph3;
+  document.getElementById("u-add3").textContent = d.add;
+  document.getElementById("u-sub").textContent = d.sub;
+  document.getElementById("u-live").textContent = d.live;
+  document.getElementById("u-rtitle").textContent = d.rtitle;
+  document.getElementById("u-rdesc").textContent = d.rdesc;
 
-  const c = CONTENT[lang];
-  document.getElementById("ui-header-title").textContent = c.headerTitle;
-  document.getElementById("ui-back-link").textContent = c.backLink;
-  document.getElementById("ui-left-label").textContent = c.leftLabel;
-  document.getElementById("ui-agenda-badge").textContent = c.agendaBadge;
-  document.getElementById("ui-level-label").textContent = c.levelLabel;
-  document.getElementById("lv-easy").textContent = c.lvEasy;
-  document.getElementById("lv-normal").textContent = c.lvNormal;
-  document.getElementById("lv-hard").textContent = c.lvHard;
-  document.getElementById("level-hint").textContent = c.hints[currentLevel];
-  document.getElementById("ui-preview-title").textContent = c.previewTitle;
-  document.getElementById("ui-step1-title").textContent = c.step1Title;
-  document.getElementById("ui-step1-desc").textContent = c.step1Desc;
-  document.getElementById("custom-tada").placeholder = c.phTada;
-  document.getElementById("ui-add1-btn").textContent = c.addBtn;
-  document.getElementById("ui-step2-title").textContent = c.step2Title;
-  document.getElementById("ui-step2-desc").textContent = c.step2Desc;
-  document.getElementById("ui-step3-title").textContent = c.step3Title;
-  document.getElementById("ui-step3-desc").textContent = c.step3Desc;
-  document.getElementById("custom-sarani").placeholder = c.phSarani;
-  document.getElementById("ui-add3-btn").textContent = c.addBtn;
-  document.getElementById("ui-submit-btn").textContent = c.submitBtn;
-  document.getElementById("ui-live-badge").textContent = c.liveBadge;
-  document.getElementById("ui-right-title").textContent = c.rightTitle;
-  document.getElementById("ui-right-desc").textContent = c.rightDesc;
+  const sel = document.getElementById("ag-sel");
+  sel.innerHTML = d.agendas.map((a, i) => `<option value="${i}">${a.title}</option>`).join("");
+  sel.value = agIdx;
 
-  const sel = document.getElementById("agenda-select");
-  sel.innerHTML = c.agendas.map((a, i) => `<option value="${i}">${a.title}</option>`).join("");
-  sel.value = currentAgendaIdx;
-
-  const taxGrid = document.getElementById("tax-grid");
-  taxGrid.innerHTML = "";
-  c.taxes.forEach((t, idx) => {
-    const btn = document.createElement("button");
-    btn.className = "tax-btn" + (idx === selectedTaxIdx ? " selected" : "");
-    btn.textContent = t;
-    btn.onclick = () => {
-      selectedTaxIdx = idx;
-      document.querySelectorAll(".tax-btn").forEach(b => b.classList.remove("selected"));
-      btn.classList.add("selected");
-      updateOpinionText();
-    };
-    taxGrid.appendChild(btn);
+  const tg = document.getElementById("t-grid");
+  tg.innerHTML = "";
+  d.taxes.forEach((tx, i) => {
+    const b = document.createElement("button");
+    b.className = "t-btn" + (i === taxIdx ? " selected" : "");
+    b.textContent = tx;
+    b.onclick = () => { taxIdx = i; document.querySelectorAll(".t-btn").forEach(x => x.classList.remove("selected")); b.classList.add("selected"); renderText(); };
+    tg.appendChild(b);
   });
 
-  const stage = document.getElementById("bubble-stage");
-  stage.innerHTML = "";
-  c.bubbles.forEach(bText => spawnBubble(bText, false));
-
-  onSelectAgenda();
+  const bs = document.getElementById("bubbles");
+  bs.innerHTML = "";
+  d.bubbles.forEach(txt => addBubble(txt, false));
+  onAgChange();
 }
 
-function onSelectAgenda() {
-  currentAgendaIdx = parseInt(document.getElementById("agenda-select").value || "0", 10);
-  const ag = CONTENT[lang].agendas[currentAgendaIdx];
-  document.getElementById("agenda-title").textContent = ag.title;
-  document.getElementById("agenda-summary").textContent = ag.summary;
+function onAgChange() {
+  agIdx = parseInt(document.getElementById("ag-sel").value || "0", 10);
+  const ag = DATA[lang].agendas[agIdx];
+  document.getElementById("ag-title").textContent = ag.title;
+  document.getElementById("ag-sum").textContent = ag.sum;
 
-  const s1 = document.getElementById("step1-chips");
+  const s1 = document.getElementById("s1-chips");
   s1.innerHTML = "";
-  ag.tada_options.forEach((opt, idx) => {
-    const btn = document.createElement("button");
-    btn.className = "chip-btn" + (!customTadaText && idx === selectedTadaIdx ? " selected" : "");
-    btn.textContent = opt;
-    btn.onclick = () => {
-           customTadaText = "";
-      selectedTadaIdx = idx;
-      document.querySelectorAll("#step1-chips .chip-btn").forEach(b => b.classList.remove("selected"));
-      btn.classList.add("selected");
-      updateOpinionText();
-    };
-    s1.appendChild(btn);
+  ag.tada.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (!cTada && i === tIdx ? " selected" : "");
+    b.textContent = opt;
+    b.onclick = () => { cTada = ""; tIdx = i; document.querySelectorAll("#s1-chips .chip").forEach(x => x.classList.remove("selected")); b.classList.add("selected"); renderText(); };
+    s1.appendChild(b);
   });
 
-  const s3 = document.getElementById("step3-chips");
+  const s3 = document.getElementById("s3-chips");
   s3.innerHTML = "";
-  ag.sarani_options.forEach((opt, idx) => {
-    const btn = document.createElement("button");
-    btn.className = "chip-btn" + (!customSaraniText && idx === selectedSaraniIdx ? " selected" : "");
-    btn.textContent = opt;
-    btn.onclick = () => {
-      customSaraniText = "";
-      selectedSaraniIdx = idx;
-      document.querySelectorAll("#step3-chips .chip-btn").forEach(b => b.classList.remove("selected"));
-      btn.classList.add("selected");
-      updateOpinionText();
-    };
-    s3.appendChild(btn);
+  ag.sara.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (!cSara && i === sIdx ? " selected" : "");
+    b.textContent = opt;
+    b.onclick = () => { cSara = ""; sIdx = i; document.querySelectorAll("#s3-chips .chip").forEach(x => x.classList.remove("selected")); b.classList.add("selected"); renderText(); };
+    s3.appendChild(b);
   });
-
-  updateOpinionText();
+  renderText();
 }
 
-function setLevel(lv, btn) {
-  currentLevel = lv;
-  document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
+function setLv(newLv, btn) {
+  lv = newLv;
+  document.querySelectorAll(".lv-btn").forEach(x => x.classList.remove("active"));
   btn.classList.add("active");
-  document.getElementById("level-hint").textContent = CONTENT[lang].hints[lv];
-  updateOpinionText();
+  document.getElementById("lv-hint").textContent = DATA[lang].hints[lv];
+  renderText();
 }
 
-function addCustomCondition(type) {
+function addCust(type) {
   if (type === "tada") {
-    const inp = document.getElementById("custom-tada");
-    let val = inp.value.trim();
-    if (!val) return;
-    if (lang === "en" && !/^provided that/i.test(val)) val = "Provided that " + val;
-    if (lang === "ja" && !val.startsWith("ただ、")) val = "ただ、" + val;
-    customTadaText = val;
-    document.querySelectorAll("#step1-chips .chip-btn").forEach(b => b.classList.remove("selected"));
-    spawnBubble(val, true);
-    inp.value = "";
+    const inp = document.getElementById("in-tada");
+    let v = inp.value.trim(); if (!v) return;
+    if (lang === "en" && !/^provided that/i.test(v)) v = "Provided that " + v;
+    if (lang === "ja" && !v.startsWith("ただ、")) v = "ただ、" + v;
+    cTada = v; addBubble(v, true); inp.value = "";
   } else {
-    const inp = document.getElementById("custom-sarani");
-    let val = inp.value.trim();
-    if (!val) return;
-    if (lang === "en" && !/^furthermore/i.test(val)) val = "Furthermore, if " + val;
-    if (lang === "ja" && !val.startsWith("さらに、")) val = "さらに、" + val;
-    customSaraniText = val;
-    document.querySelectorAll("#step3-chips .chip-btn").forEach(b => b.classList.remove("selected"));
-    spawnBubble(val, true);
-    inp.value = "";
+    const inp = document.getElementById("in-sara");
+    let v = inp.value.trim(); if (!v) return;
+    if (lang === "en" && !/^furthermore/i.test(v)) v = "Furthermore, if " + v;
+    if (lang === "ja" && !v.startsWith("さらに、")) v = "さらに、" + v;
+    cSara = v; addBubble(v, true); inp.value = "";
   }
-  updateOpinionText();
+  renderText();
 }
 
-function updateOpinionText() {
-  const c = CONTENT[lang];
-  const ag = c.agendas[currentAgendaIdx];
-  let base = ag.base_easy;
-  if (currentLevel === "normal") base = ag.base_normal;
-  if (currentLevel === "hard") base = ag.base_hard;
-
-  const tada = customTadaText || ag.tada_options[selectedTadaIdx] || "";
-  const tax = c.taxes[selectedTaxIdx] || "";
-  const sarani = customSaraniText || ag.sarani_options[selectedSaraniIdx] || "";
-
-  let parts = new Array();
-  if (tada) parts.push(tada + (lang === "en" ? "," : "、"));
-  if (tax) parts.push(c.taxPrefix + tax + c.taxSuffix);
-  if (sarani) parts.push(sarani + (lang === "en" ? "," : "、"));
-  parts.push(base);
-
-  document.getElementById("final-text").textContent = parts.join("\n");
+function renderText() {
+  const d = DATA[lang], ag = d.agendas[agIdx];
+  const base = ag[lv];
+  const t1 = cTada || ag.tada[tIdx] || "";
+  const tx = d.taxes[taxIdx] || "";
+  const t3 = cSara || ag.sara[sIdx] || "";
+  const comma = lang === "en" ? "," : "、";
+  document.getElementById("final-text").textContent = [t1 + comma, d.tPre + tx + d.tSuf, t3 + comma, base].join("\n");
 }
 
-function spawnBubble(text, isMine) {
-  const stage = document.getElementById("bubble-stage");
+function addBubble(txt, mine) {
+  const bs = document.getElementById("bubbles");
   const div = document.createElement("div");
-  div.className = "bubble" + (isMine ? " mine" : "");
-  const label = isMine ? (lang === "en" ? "✨ Your Condition: " : "✨ あなたの条件: ") : "💬 ";
-  div.textContent = label + text;
-  stage.prepend(div);
+  div.className = "bubble" + (mine ? " mine" : "");
+  div.textContent = (mine ? (lang === "en" ? "✨ Your Condition: " : "✨ あなたの条件: ") : "💬 ") + txt;
+  bs.prepend(div);
 }
 
-function copyAndFinish() {
-  const title = document.getElementById("agenda-title").textContent;
-  const text = document.getElementById("final-text").textContent;
-  const full = `[Target Agenda] ${title}\n\n[Public Opinion Statement]\n${text}`;
-  navigator.clipboard.writeText(full).then(() => {
-    alert(CONTENT[lang].copyAlert);
-  });
+function copyDone() {
+  const full = `[Agenda] ${document.getElementById("ag-title").textContent}\n\n[Opinion]\n${document.getElementById("final-text").textContent}`;
+  navigator.clipboard.writeText(full).then(() => alert(DATA[lang].alert));
 }
 
-window.onload = function() { switchLang("en"); };
+window.onload = () => {
+  const savedIdx = parseInt(localStorage.getItem("pubcome_persona_idx") || "0", 10);
+  const savedLang = localStorage.getItem("pubcome_lang") || "en";
+  agIdx = isNaN(savedIdx) ? 0 : savedIdx;
+  setLang(savedLang);
+};
 </script>
 </body>
 </html>
-
