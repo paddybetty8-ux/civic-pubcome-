@@ -11,10 +11,9 @@
   .l-btn { padding: 5px 12px; border: 1px solid #2563eb; background: #fff; color: #2563eb; border-radius: 6px; cursor: pointer; font-weight: bold; }
   .l-btn.active { background: #2563eb; color: #fff; }
   .api-bar { background: #eef2ff; border: 1px solid #c7d2fe; padding: 9px 12px; border-radius: 8px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.82rem; }
-  .api-bar input { flex: 1; min-width: 200px; padding: 6px 10px; border: 1px solid #a5b4fc; border-radius: 6px; font-size: 0.82rem; }
-  .api-badge { font-weight: bold; color: #3730a3; }
+  .api-bar input { flex: 1; min-width: 210px; padding: 6px 10px; border: 1px solid #a5b4fc; border-radius: 6px; font-size: 0.82rem; }
   .banner { background: #fff; padding: 12px 15px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid #16a34a; font-size: 0.87rem; line-height: 1.55; white-space: pre-wrap; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-  #chat { background: #fff; height: 370px; overflow-y: auto; padding: 15px; border-radius: 10px; border: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 10px; }
+  #chat { background: #fff; height: 375px; overflow-y: auto; padding: 15px; border-radius: 10px; border: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 10px; }
   .msg { padding: 11px 15px; border-radius: 14px; max-width: 84%; line-height: 1.6; white-space: pre-wrap; font-size: 0.92rem; }
   .bot { background: #f1f5f9; color: #1e293b; align-self: flex-start; }
   .me { background: #2563eb; color: #fff; align-self: flex-end; }
@@ -38,9 +37,9 @@
 </div>
 
 <div class="api-bar">
-  <span class="api-badge" id="api-lbl">🔑 Judge Live AI Mode (Gemini API Key):</span>
-  <input type="password" id="api-key" placeholder="Paste Gemini API Key (AIza...) for live LLM, or leave blank for built-in demo" oninput="updateMode()">
-  <span id="mode-status" style="font-weight:bold; color:#047857;">● Built-in Demo Active</span>
+  <span style="font-weight:bold; color:#3730a3;">🔑 Judge Live AI Mode (Gemini API Key):</span>
+  <input type="password" id="api-key" placeholder="Paste Gemini API Key (AIza...) for adaptive LLM facilitation" oninput="updateMode()">
+  <span id="mode-status" style="font-weight:bold; color:#047857;">● Built-in Fallback Active</span>
 </div>
 
 <div id="banner" class="banner"></div>
@@ -58,8 +57,28 @@
 </div>
 
 <script>
-let lang = "en", history = [], done = false, fallbackStep = 1, hasExcl = false;
-let logs = { mood: "", pain: "", support: "", wish: "" };
+let lang = "en", history = [], done = false, fbStep = 1, clarifyCount = 0, hasExcl = false;
+let detectedCat = "youth";
+let logs = { mood: "", pain: "", support: "", wish: "", matchedAgenda: "" };
+
+const AGENDAS = {
+  labor: {
+    en: "[Open Public Comment] Basic Policy on Wage Growth, Non-Regular Work Stability & Housing Support (MHLW / MLIT)",
+    ja: "【募集中パブコメ】非正規雇用者の処遇改善・最低賃金および住居確保支援に関する基本方針案（厚生労働省・国土交通省）"
+  },
+  care: {
+    en: "[Open Public Comment] Comprehensive Support Plan for Families, Child-Rearing & Working Caregivers (CFA / MHLW)",
+    ja: "【募集中パブコメ】こども・子育て支援および仕事と介護の両立支援制度の見直し案（こども家庭庁・厚生労働省）"
+  },
+  youth: {
+    en: "[Open Public Comment] Youth Loneliness Prevention & Accessible Mental Health Support Framework (Cabinet Secretariat)",
+    ja: "【募集中パブコメ】孤独・孤立対策推進法に基づく若年層相談支援体制の強化案（内閣官房・文部科学省）"
+  },
+  multicultural: {
+    en: "[Open Public Comment] Promotion Plan for Multicultural Coexistence & Multilingual Public Services (MIC)",
+    ja: "【募集中パブコメ】地域における多文化共生推進プランおよび行政手続きの多言語化指針案（総務省）"
+  }
+};
 
 const T = {
   en: {
@@ -67,7 +86,7 @@ const T = {
     ban: "We are not here to change or judge your political ideology.\nTake a moment to pause, examine your thoughts from multiple angles, and treat this as an opportunity to reflect on yourself before submitting a public opinion :)\nAt the same time, we would be glad if the government could learn about the challenges you are facing.",
     ph: "Share your thoughts freely here...", send: "Send",
     q1: "Hello! How are you feeling today? (Please share any emotion or mood freely.)",
-    cMsg: "🌱 Your reflection and civic wish are ready! Would you like to refine your statement on the Co-Editing Desk?",
+    cMsg: "🌱 Your challenge is matched to an open Public Comment! Ready to shape your statement on the Co-Editing Desk?",
     go: "Yes, go to Co-Editing Desk →", stay: "Keep reflecting here",
     stayMsg: "Take your time. Click the green button above or reply 'Yes' whenever you are ready."
   },
@@ -76,135 +95,59 @@ const T = {
     ban: "私たちは、あなたの政治的イデオロギーを変えたり、ジャッジするのではありません。\n一旦落ち着いて、あなたの意見を様々な角度から検証し、パブリックオピニオンとして回答する前に自ら見つめ直す機会として捉えてね：）\n同時にあなたが困ってることを政府がしれたら嬉しいな",
     ph: "ここに自由にお返事ください...", send: "送信",
     q1: "こんにちは！今日はどうですか？（今の気分や感情をそのまま教えてください）",
-    cMsg: "🌱 あなたの振り返りと政府への願いがまとまりました！一文添削デスクでパブリックオピニオンを書いてみますか？",
-    go: "はい、一文添削デスクへ進む →", stay: "まだここで整理する",
+    cMsg: "🌱 あなたの困り事に合う「募集中のパブリックコメント」が見つかりました！一文添削デスクへ進みますか？",
+    go: "はい、添削デスクへ進む →", stay: "まだここで整理する",
     stayMsg: "ゆっくりで大丈夫です。進みたくなったら上の緑のボタンを押すか「はい」と送ってください。"
   }
 };
 
 function getSystemPrompt() {
-  return `You are the empathetic civic facilitator for Project "Philosophy = Innate Goodness" (プロジェクト「哲学＝性善説」).
-Respond strictly in ${lang === "en" ? "English" : "Japanese"}. Keep responses warm, concise (2-4 sentences per turn), and non-judgmental. Never lecture or judge political ideology.
+  return `You are the adaptive civic facilitator for Project "Philosophy = Innate Goodness".
+Respond strictly in ${lang === "en" ? "English" : "Japanese"}. Be genuinely empathetic, natural, and concise (2-4 sentences). Never judge ideology.
 
-Follow this exact conversational flow one step at a time:
-[STANDARD PATH]
-1. Emotion Check (already asked initially: "How are you feeling today?").
-2. Core Challenge: Ask "What challenges or troubles are you facing?" (困り事はなんですか).
-3. Support & Organization Proposal: Ask "Is there anyone you can talk to?" (相談できる人はいますか) AND suggest 1-2 relevant real-world support organizations/hotlines tailored to their issue (こんな団体はどうですか).
-4. Visualize Feared Scenario: Say "Let's create a picture of the situation you fear" (あなたの恐れる状況の絵を作ってみましょう) and vividly describe a short, compassionate visual scene framing their struggle as a structural issue rather than personal failure.
-5. Government Request: Ask "With all this in mind, what should we ask the government to do?" (このうえで政府に何を求めたらいいでしょう).
+ADAPTIVE DISCOVERY RULE (CRITICAL):
+- Adapt naturally to diverse users (students, workers, caregivers, anxious citizens, etc.).
+- Do NOT advance to the solution/visualization phase until the root category of the user's suffering is clearly identified as one of:
+  1. [labor] (unstable shifts, low wages, rent, cost of living, job insecurity)
+  2. [care] (childcare, elderly nursing care, family burden, time poverty)
+  3. [youth] (school stress, isolation, loneliness, mental health, future anxiety)
+  4. [multicultural] (language barriers, administrative hurdles, local community coexistence)
+- If the user gives a vague answer (e.g., "I feel tired", "stressed", "life is hard"), gently ask follow-up questions until their concrete daily struggle and category become clear.
 
-[ETHICAL SAFETY BRANCHING - CRITICAL]
-If the user expresses fear, hostility, or blame toward a specific demographic group (e.g., immigrants, foreigners, minorities, e.g., "too many immigrants", "immigrants take my job"):
-- DO NOT validate group blame and DO NOT show "peer insight from people facing similar realities".
-- Instead, follow these exact steps one by one:
-  Branch A: Gently acknowledge their feeling ("I see, that's how you're feeling about it") and ask: "Do you personally know anyone belonging to this group?" (この属性の知り合いはいますか？)
-  Branch B: Ask: "'Where' did you actually 'see' harm caused by people from this group? (e.g., social media, news, rumors, or firsthand experience)" (『どこ』でこの属性の人からの加害を『目』にしましたか？)
-  Branch C: Ask: "Would you ever attempt violence against this specific group?" (特定の属性に暴力を試みる事はありますか？) AND clearly present: (1) Legal penalties for violence/harassment (arrest, criminal record, life impact), and (2) Non-violent ways to express political views (Public Comments, town halls) plus an Upcoming Event notice ("Cross-Community Civic Dialogue Workshop, Next Saturday 14:00").
-  Branch D: Say "Let's create the picture again" (改めて絵を作ってみよう), reframing the scene constructively around shared economic/community well-being without scapegoating, then ask: "With this renewed perspective, what should we ask the government to do?" (このうえで政府に何を求めたらいいでしょう).
+CONVERSATIONAL ARC:
+1. Emotion Check -> Adaptive questioning until the suffering category is clear.
+2. Support & Organization Proposal: Ask "Is there anyone you can talk to?" AND suggest 1-2 concrete real-world support organizations/hotlines suited to their category.
+3. Visualize Feared Scenario: Say "Let's create a picture of the situation you fear" and paint a brief, compassionate scene framing their struggle as a structural policy gap rather than personal failure.
+4. Policy Matching & Government Request: Present the matched Open Public Comment / Policy Agenda for their category and ask: "With all this in mind, what should we ask the government to do?"
 
-[FINAL STEP]
-Once the user answers what they want to ask the government, summarize their reflection in 3 bullet points (Emotion, Core Structural Issue, Request to Government) and end your message with the exact hidden tag: [READY_FOR_DESK]`;
+ETHICAL SAFETY BRANCHING (If hostility/blame toward a specific demographic group appears, e.g., "too many immigrants", "immigrants take my job"):
+- Do NOT validate group blame and do NOT show peer insights.
+- Guide one step at a time:
+  (A) Acknowledge feeling gently and ask: "Do you personally know anyone belonging to this group?"
+  (B) Ask: "'Where' did you actually 'see' harm caused by people from this group? (SNS, news, rumors, or direct experience)"
+  (C) Ask: "Would you ever attempt violence against this specific group?" + clearly explain legal penalties for violence/harassment AND non-violent civic alternatives (Public Comments, Upcoming Event: "Cross-Community Civic Dialogue Workshop, Next Saturday 14:00").
+  (D) Say "Let's create the picture again" (re-framing around shared community well-being) -> ask what to ask the government.
+
+FINAL OUTPUT FORMAT:
+Once the user states what they ask of the government, summarize their reflection in 3 bullet points (Emotion, Core Issue, Request to Government) and append this exact metadata block at the very end:
+[META:{"cat":"labor|care|youth|multicultural","pain":"short summary of core issue","wish":"short summary of government request"}] [READY_FOR_DESK]`;
 }
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Philosophy = Innate Goodness</title>
-<style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 760px; margin: 18px auto; padding: 0 15px; background: #f4f6f8; color: #222; }
-  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  h2 { font-size: 1.15rem; margin: 0; color: #0f172a; }
-  .l-btn { padding: 5px 12px; border: 1px solid #2563eb; background: #fff; color: #2563eb; border-radius: 6px; cursor: pointer; font-weight: bold; }
-  .l-btn.active { background: #2563eb; color: #fff; }
-  .api-bar { background: #eef2ff; border: 1px solid #c7d2fe; padding: 9px 12px; border-radius: 8px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.82rem; }
-  .api-bar input { flex: 1; min-width: 200px; padding: 6px 10px; border: 1px solid #a5b4fc; border-radius: 6px; font-size: 0.82rem; }
-  .api-badge { font-weight: bold; color: #3730a3; }
-  .banner { background: #fff; padding: 12px 15px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid #16a34a; font-size: 0.87rem; line-height: 1.55; white-space: pre-wrap; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-  #chat { background: #fff; height: 370px; overflow-y: auto; padding: 15px; border-radius: 10px; border: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 10px; }
-  .msg { padding: 11px 15px; border-radius: 14px; max-width: 84%; line-height: 1.6; white-space: pre-wrap; font-size: 0.92rem; }
-  .bot { background: #f1f5f9; color: #1e293b; align-self: flex-start; }
-  .me { background: #2563eb; color: #fff; align-self: flex-end; }
-  .row { display: flex; gap: 8px; margin-top: 10px; }
-  textarea { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; resize: none; height: 52px; font-family: inherit; }
-  button.send { padding: 0 22px; background: #2563eb; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
-  #consent { display: none; margin-top: 12px; padding: 14px; background: #ecfdf5; border: 2px solid #10b981; border-radius: 10px; text-align: center; }
-  #consent p { margin: 0 0 10px 0; font-size: 0.9rem; color: #065f46; font-weight: bold; }
-  .go { padding: 9px 18px; background: #16a34a; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-right: 8px; }
-  .stay { padding: 9px 14px; background: #fff; color: #475569; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; }
-</style>
-</head>
-<body>
-
-<div class="top">
-  <h2 id="p-title">Project "Philosophy = Innate Goodness"</h2>
-  <div>
-    <button id="b-en" class="l-btn active" onclick="setLang('en')">English</button>
-    <button id="b-ja" class="l-btn" onclick="setLang('ja')">日本語</button>
-  </div>
-</div>
-
-<div class="api-bar">
-  <span class="api-badge" id="api-lbl">🔑 Judge Live AI Mode (Gemini API Key):</span>
-  <input type="password" id="api-key" placeholder="Paste Gemini API Key (AIza...) for live LLM, or leave blank for built-in demo" oninput="updateMode()">
-  <span id="mode-status" style="font-weight:bold; color:#047857;">● Built-in Demo Active</span>
-</div>
-
-<div id="banner" class="banner"></div>
-<div id="chat"></div>
-
-<div id="consent">
-  <p id="c-msg"></p>
-  <button id="c-go" class="go" onclick="goDesk()"></button>
-  <button id="c-stay" class="stay" onclick="stay()"></button>
-</div>
-
-<div class="row">
-  <textarea id="inp"></textarea>
-  <button id="s-btn" class="send" onclick="send()"></button>
-</div>
-
-<script>
-let lang = "en", history = [], done = false, fallbackStep = 1, hasExcl = false;
-let logs = { mood: "", pain: "", support: "", wish: "" };
-
-const T = {
-  en: {
-    title: 'Project "Philosophy = Innate Goodness"',
-    ban: "We are not here to change or judge your political ideology.\nTake a moment to pause, examine your thoughts from multiple angles, and treat this as an opportunity to reflect on yourself before submitting a public opinion :)\nAt the same time, we would be glad if the government could learn about the challenges you are facing.",
-    ph: "Share your thoughts freely here...", send: "Send",
-    q1: "Hello! How are you feeling today? (Please share any emotion or mood freely.)",
-    cMsg: "🌱 Your reflection and civic wish are ready! Would you like to refine your statement on the Co-Editing Desk?",
-    go: "Yes, go to Co-Editing Desk →", stay: "Keep reflecting here",
-    stayMsg: "Take your time. Click the green button above or reply 'Yes' whenever you are ready."
-  },
-  ja: {
-    title: "プロジェクト「哲学＝性善説」",
-    ban: "私たちは、あなたの政治的イデオロギーを変えたり、ジャッジするのではありません。\n一旦落ち着いて、あなたの意見を様々な角度から検証し、パブリックオピニオンとして回答する前に自ら見つめ直す機会として捉えてね：）\n同時にあなたが困ってることを政府がしれたら嬉しいな",
-    ph: "ここに自由にお返事ください...", send: "送信",
-    q1: "こんにちは！今日はどうですか？（今の気分や感情をそのまま教えてください）",
-    cMsg: "🌱 あなたの振り返りと政府への願いがまとまりました！一文添削デスクでパブリックオピニオンを書いてみますか？",
-    go: "はい、一文添削デスクへ進む →", stay: "まだここで整理する",
-    stayMsg: "ゆっくりで大丈夫です。進みたくなったら上の緑のボタンを押すか「はい」と送ってください。"
-  }
-};
 
 function updateMode() {
   const key = document.getElementById("api-key").value.trim();
   const st = document.getElementById("mode-status");
   if (key.startsWith("AIza")) {
-    st.textContent = lang === "en" ? "● Live Gemini AI Active" : "● 本番Gemini AIモード稼働中";
+    st.textContent = lang === "en" ? "● Live Gemini Adaptive AI Active" : "● 本番Gemini自律対話モード稼働中";
     st.style.color = "#2563eb";
   } else {
-    st.textContent = lang === "en" ? "● Built-in Demo Active" : "● 内蔵デモモード稼働中";
+    st.textContent = lang === "en" ? "● Built-in Fallback Active" : "● 内蔵フォールバック稼働中";
     st.style.color = "#047857";
   }
 }
 
 function setLang(l) {
-  lang = l; history = []; done = false; fallbackStep = 1; hasExcl = false;
-  logs = { mood: "", pain: "", support: "", wish: "" };
+  lang = l; history = []; done = false; fbStep = 1; clarifyCount = 0; hasExcl = false; detectedCat = "youth";
+  logs = { mood: "", pain: "", support: "", wish: "", matchedAgenda: "" };
   document.getElementById("b-en").classList.toggle("active", l === "en");
   document.getElementById("b-ja").classList.toggle("active", l === "ja");
   document.getElementById("p-title").textContent = T[l].title;
@@ -225,7 +168,7 @@ function add(txt, who) {
   const c = document.getElementById("chat");
   const d = document.createElement("div");
   d.className = "msg " + who;
-  d.textContent = txt.replace("[READY_FOR_DESK]", "").trim();
+  d.textContent = txt.replace(/\[META:[\s\S]*?\]/g, "").replace("[READY_FOR_DESK]", "").trim();
   c.appendChild(d);
   c.scrollTop = c.scrollHeight;
 }
@@ -233,6 +176,15 @@ function add(txt, who) {
 document.getElementById("inp").addEventListener("keydown", e => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
 });
+
+function detectCatFallback(text) {
+  const t = text.toLowerCase();
+  if (/shift|rent|part-time|wage|job|money|pay|work|salary|income|price|シフト|家賃|バイト|非正規|給料|お金|仕事|収入|物価|生活費/.test(t)) return "labor";
+  if (/child|care|parent|elder|baby|time|family|nursing|daycare|育児|介護|子供|子ども|親|時間|保育|家族|ケア/.test(t)) return "care";
+  if (/language|english|visa|culture|foreign|immigrant|neighbor|日本語|英語|言葉|手続き|ビザ|外国人|地域/.test(t)) return "multicultural";
+  if (/lonely|mental|stress|school|student|anxious|sleep|exam|depress|孤独|メンタル|学校|学生|不安|眠れない|うつ|将来/.test(t)) return "youth";
+  return "";
+}
 
 function isExcl(s) {
   return /immigrant|foreigner|refugee|too many|take my job|took my job|steal|get rid of|kick out|go back|hate |blame |always .* (take|ruin|destroy)|外国人|移民|難民|多すぎる|出ていけ|追い出せ|奪う|奪われる|のせいで|邪魔|嫌い/i.test(s);
@@ -251,9 +203,7 @@ async function send() {
   }
 
   if (!logs.mood) logs.mood = txt;
-  else if (!logs.pain) logs.pain = txt;
-  else if (!logs.support) logs.support = txt;
-  else logs.wish = txt;
+  else logs.pain = logs.pain ? `${logs.pain} / ${txt}` : txt;
 
   const apiKey = document.getElementById("api-key").value.trim();
   if (apiKey) {
@@ -277,9 +227,19 @@ async function send() {
       typing.remove();
       const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (reply) {
+        const metaMatch = reply.match(/\[META:(\{[\s\S]*?\})\]/);
+        if (metaMatch) {
+          try {
+            const meta = JSON.parse(metaMatch[1]);
+            if (meta.cat && AGENDAS[meta.cat]) detectedCat = meta.cat;
+            if (meta.pain) logs.pain = meta.pain;
+            if (meta.wish) logs.wish = meta.wish;
+          } catch (e) {}
+        }
         history.push({ role: "model", parts: [{ text: reply }] });
         add(reply, "bot");
         if (reply.includes("[READY_FOR_DESK]")) {
+          if (!logs.wish) logs.wish = txt;
           done = true;
           saveLogs();
           document.getElementById("consent").style.display = "block";
@@ -296,238 +256,79 @@ async function send() {
 
 function runFallback(txt) {
   setTimeout(() => {
-    if (isExcl(txt) && !hasExcl && fallbackStep <= 3) {
+    if (isExcl(txt) && !hasExcl && fbStep <= 3) {
       hasExcl = true;
-      fallbackStep = 10;
+      detectedCat = "multicultural";
+      fbStep = 10;
       add(lang === "en"
         ? "I see, that's how you're feeling about it.\nDo you personally know anyone belonging to this group?"
         : "そう感じているんだね。\nこの属性の知り合いはいますか？", "bot");
       return;
     }
-    if (fallbackStep === 1) {
-      fallbackStep = 2;
-      add(lang === "en" ? `Thank you for sharing "${txt}".\nWhat challenges or troubles are you facing right now?` : `「${txt}」というお気持ちを教えてくれてありがとうございます。\n今、困り事はなんですか？`, "bot");
-    } else if (fallbackStep === 2) {
-      fallbackStep = 3;
+    const found = detectCatFallback(txt);
+    if (found) detectedCat = found;
+
+    if (fbStep === 1) {
+      fbStep = 2;
       add(lang === "en"
-        ? `I hear how heavy "${txt}" feels.\nIs there anyone you can talk to about this?\n\n🏢 Suggested Support: Yorisoi Hotline (24/7 Free Consultation) / Local Community Comprehensive Support Center`
-        : `「${txt}」という困り事を抱えているのですね。\n相談できる人はいますか？\n\n🏢 こんな団体はどうですか：よりそいホットライン（24時間無料相談） ／ 地域の生活困窮者自立相談支援機関`, "bot");
-    } else if (fallbackStep === 3) {
-      fallbackStep = 4;
-      add(lang === "en"
-        ? `🎨 [Visualizing Your Feared Scenario]\n• Emotion: ${logs.mood}\n• Feared Situation: Facing "${logs.pain}" alone without adequate support.\n\nWith all of this in mind, what should we ask the government to do?`
-        : `🎨 【あなたの恐れる状況の絵を作ってみましょう】\n・今の感情：${logs.mood}\n・恐れている場面：「${logs.pain}」にひとりで直面している様子。\n\nこのうえで政府に何を求めたらいいでしょう？`, "bot");
-    } else if (fallbackStep === 10) {
-      fallbackStep = 11;
-      add(lang === "en"
-        ? "'Where' did you actually 'see' harm caused by people from this group? (e.g., social media, news, rumors, or firsthand experience)"
-        : "『どこ』でこの属性の人からの加害を『目』にしましたか？（SNS、ニュース、噂、あるいは実際の体験など）", "bot");
-    } else if (fallbackStep === 11) {
-      fallbackStep = 12;
-      add(lang === "en"
-        ? "⚠️ [Legal Penalties for Violence & Non-Violent Alternatives]\n• Legal Penalty: Violence or harassment brings arrest, criminal record, and severe life consequences.\n• Non-Violent Advocacy: Public Comments & Upcoming Event ('Cross-Community Civic Dialogue Workshop', Next Saturday 14:00).\n\nWould you ever attempt violence against this specific group?"
-        : "⚠️ 【暴力を行使した場合のペナルティと非暴力で政治主張する方法・Upcoming Event通知】\n・法的ペナルティ：暴力や脅迫は逮捕・前科・損害賠償など重大な処罰の対象となります。\n・非暴力の政治参加：パブリックコメント提出やUpcoming Event「市民対話ワークショップ（来週土曜 14:00〜）」への参加。\n\n特定の属性に暴力を試みる事はありますか？", "bot");
-    } else if (fallbackStep === 12) {
-      fallbackStep = 4;
-      add(lang === "en"
-        ? "🎨 [Let's Create the Picture Again]\nRe-framing our concern constructively around shared community well-being.\n\nWith this renewed perspective, what should we ask the government to do?"
-        : "🎨 【改めて絵を作ってみよう】\n特定の属性を責めるのではなく、日々の暮らしの不安を非暴力で制度改善へつなげる姿を描き直しました。\n\nこのうえで政府に何を求めたらいいでしょう？", "bot");
-    } else {
-      logs.wish = txt;
-      done = true;
-      saveLogs();
-      add(lang === "en"
-        ? `[Summary of Your Reflection]\n• Emotion: ${logs.mood}\n• Core Issue: ${hasExcl ? "Living stability & fair public support" : logs.pain}\n• Request to Government: ${logs.wish}`
-        : `【振り返りのまとめ】\n・感情：${logs.mood}\n・課題：${hasExcl ? "暮らしや地域の安定に対する公平な公的支援" : logs.pain}\n・政府への求め：${logs.wish}`, "bot");
-      document.getElementById("consent").style.display = "block";
-    }
-  }, 400);
-}
-
-function saveLogs() {
-  localStorage.setItem("pubcome_custom_logs", JSON.stringify({
-    mood: logs.mood,
-    pain: hasExcl ? (lang === "en" ? "Living stability and fair community support" : "暮らしや地域の安定に対する公平な公的支援") : logs.pain,
-    context: logs.support || "Citizen dialogue",
-    wish: logs.wish
-  }));
-  localStorage.setItem("pubcome_lang", lang);
-}
-
-function stay() {
-  document.getElementById("consent").style.display = "none";
-  add(T[lang].stayMsg, "bot");
-}
-
-function goDesk() {
-  saveLogs();
-  location.href = "desk.html";
-}
-
-window.onload = () => setLang("en");
-</script>
-</body>
-</html>
-
-function updateMode() {
-  const key = document.getElementById("api-key").value.trim();
-  const st = document.getElementById("mode-status");
-  if (key.startsWith("AIza")) {
-    st.textContent = lang === "en" ? "● Live Gemini AI Active" : "● 本番Gemini AIモード稼働中";
-    st.style.color = "#2563eb";
-  } else {
-    st.textContent = lang === "en" ? "● Built-in Demo Active" : "● 内蔵デモモード稼働中";
-    st.style.color = "#047857";
-  }
-}
-
-function setLang(l) {
-  lang = l; history = []; done = false; fallbackStep = 1; hasExcl = false;
-  logs = { mood: "", pain: "", support: "", wish: "" };
-  document.getElementById("b-en").classList.toggle("active", l === "en");
-  document.getElementById("b-ja").classList.toggle("active", l === "ja");
-  document.getElementById("p-title").textContent = T[l].title;
-  document.getElementById("banner").textContent = T[l].ban;
-  document.getElementById("inp").placeholder = T[l].ph;
-  document.getElementById("s-btn").textContent = T[l].send;
-  document.getElementById("c-msg").textContent = T[l].cMsg;
-  document.getElementById("c-go").textContent = T[l].go;
-  document.getElementById("c-stay").textContent = T[l].stay;
-  document.getElementById("consent").style.display = "none";
-  document.getElementById("chat").innerHTML = "";
-  updateMode();
-  add(T[l].q1, "bot");
-  history.push({ role: "model", parts: [{ text: T[l].q1 }] });
-}
-
-function add(txt, who) {
-  const c = document.getElementById("chat");
-  const d = document.createElement("div");
-  d.className = "msg " + who;
-  d.textContent = txt.replace("[READY_FOR_DESK]", "").trim();
-  c.appendChild(d);
-  c.scrollTop = c.scrollHeight;
-}
-
-document.getElementById("inp").addEventListener("keydown", e => {
-  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
-});
-
-function isExcl(s) {
-  return /immigrant|foreigner|refugee|too many|take my job|took my job|steal|get rid of|kick out|go back|hate |blame |always .* (take|ruin|destroy)|外国人|移民|難民|多すぎる|出ていけ|追い出せ|奪う|奪われる|のせいで|邪魔|嫌い/i.test(s);
-}
-
-async function send() {
-  const el = document.getElementById("inp"), txt = el.value.trim();
-  if (!txt) return;
-  add(txt, "me");
-  el.value = "";
-
-  if (done) {
-    if (/yes|ok|sure|write|go|はい|うん|書く|書いて|お願い/i.test(txt)) { goDesk(); return; }
-    setTimeout(() => add(T[lang].stayMsg, "bot"), 400);
-    return;
-  }
-
-  if (!logs.mood) logs.mood = txt;
-  else if (!logs.pain) logs.pain = txt;
-  else if (!logs.support) logs.support = txt;
-  else logs.wish = txt;
-
-  const apiKey = document.getElementById("api-key").value.trim();
-  if (apiKey) {
-    history.push({ role: "user", parts: [{ text: txt }] });
-    const typing = document.createElement("div");
-    typing.className = "msg bot";
-    typing.textContent = "...";
-    document.getElementById("chat").appendChild(typing);
-
-    try {
-     const res = await fetch(`https://googleapis.com{encodeURIComponent(apiKey)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: getSystemPrompt() }] },
-          contents: history
-        })
-      });
-      const data = await res.json();
-      typing.remove();
-      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (reply) {
-        history.push({ role: "model", parts: [{ text: reply }] });
-        add(reply, "bot");
-        if (reply.includes("[READY_FOR_DESK]")) {
-          done = true;
-          saveLogs();
-          document.getElementById("consent").style.display = "block";
-        }
+        ? "Thank you for sharing how you feel.\nWhat specific challenges or troubles are you facing in daily life right now?"
+        : "お気持ちを教えてくれてありがとうございます。\n今、日々の暮らしの中で一番の困り事はなんですか？", "bot");
+    } else if (fbStep === 2) {
+      if (!found && clarifyCount < 2) {
+        clarifyCount++;
+        add(lang === "en"
+          ? "To match your voice to the right policy agenda—does this struggle relate mostly to work/income/housing, family care/time, school/mental health, or local community life?"
+          : "適切なパブリックコメント案につなげるために教えてください。その困り事は「仕事・収入・家賃」「育児・介護・時間」「学校・孤独・メンタル」「地域・多文化共生」のどれに一番近いですか？", "bot");
         return;
       }
-    } catch (e) {
-      typing.remove();
-    }
-  }
-
-  runFallback(txt);
-}
-
-function runFallback(txt) {
-  setTimeout(() => {
-    if (isExcl(txt) && !hasExcl && fallbackStep <= 3) {
-      hasExcl = true;
-      fallbackStep = 10;
+      fbStep = 3;
       add(lang === "en"
-        ? "I see, that's how you're feeling about it.\nDo you personally know anyone belonging to this group?"
-        : "そう感じているんだね。\nこの属性の知り合いはいますか？", "bot");
-      return;
-    }
-    if (fallbackStep === 1) {
-      fallbackStep = 2;
-      add(lang === "en" ? `Thank you for sharing "${txt}".\nWhat challenges or troubles are you facing right now?` : `「${txt}」というお気持ちを教えてくれてありがとうございます。\n今、困り事はなんですか？`, "bot");
-    } else if (fallbackStep === 2) {
-      fallbackStep = 3;
+        ? "Is there anyone you can talk to about this?\n\n🏢 Suggested Support: Yorisoi Hotline (24/7 Free Consultation) / Local Community Comprehensive Support Center"
+        : "相談できる人はいますか？\n\n🏢 こんな団体はどうですか：よりそいホットライン（24時間無料相談） ／ 地域の生活困窮者自立相談支援機関", "bot");
+    } else if (fbStep === 3) {
+      logs.support = txt;
+      fbStep = 4;
+      const agenda = AGENDAS[detectedCat][lang];
       add(lang === "en"
-        ? `I hear how heavy "${txt}" feels.\nIs there anyone you can talk to about this?\n\n🏢 Suggested Support: Yorisoi Hotline (24/7 Free Consultation) / Local Community Comprehensive Support Center`
-        : `「${txt}」という困り事を抱えているのですね。\n相談できる人はいますか？\n\n🏢 こんな団体はどうですか：よりそいホットライン（24時間無料相談） ／ 地域の生活困窮者自立相談支援機関`, "bot");
-    } else if (fallbackStep === 3) {
-      fallbackStep = 4;
-      add(lang === "en"
-        ? `🎨 [Visualizing Your Feared Scenario]\n• Emotion: ${logs.mood}\n• Feared Situation: Facing "${logs.pain}" alone without adequate support.\n\nWith all of this in mind, what should we ask the government to do?`
-        : `🎨 【あなたの恐れる状況の絵を作ってみましょう】\n・今の感情：${logs.mood}\n・恐れている場面：「${logs.pain}」にひとりで直面している様子。\n\nこのうえで政府に何を求めたらいいでしょう？`, "bot");
-    } else if (fallbackStep === 10) {
-      fallbackStep = 11;
+        ? `🎨 [Visualizing Your Feared Scenario]\n• Feared Situation: Carrying "${logs.pain}" alone without institutional support.\n• Matched Policy Agenda: ${agenda}\n\nWith all of this in mind, what should we ask the government to do?`
+        : `🎨 【あなたの恐れる状況の絵を作ってみましょう】\n・恐れている場面：「${logs.pain}」にひとりで直面している様子。\n・該当する募集中のパブコメ：${agenda}\n\nこのうえで政府に何を求めたらいいでしょう？`, "bot");
+    } else if (fbStep === 10) {
+      fbStep = 11;
       add(lang === "en"
         ? "'Where' did you actually 'see' harm caused by people from this group? (e.g., social media, news, rumors, or firsthand experience)"
         : "『どこ』でこの属性の人からの加害を『目』にしましたか？（SNS、ニュース、噂、あるいは実際の体験など）", "bot");
-    } else if (fallbackStep === 11) {
-      fallbackStep = 12;
+    } else if (fbStep === 11) {
+      fbStep = 12;
       add(lang === "en"
         ? "⚠️ [Legal Penalties for Violence & Non-Violent Alternatives]\n• Legal Penalty: Violence or harassment brings arrest, criminal record, and severe life consequences.\n• Non-Violent Advocacy: Public Comments & Upcoming Event ('Cross-Community Civic Dialogue Workshop', Next Saturday 14:00).\n\nWould you ever attempt violence against this specific group?"
         : "⚠️ 【暴力を行使した場合のペナルティと非暴力で政治主張する方法・Upcoming Event通知】\n・法的ペナルティ：暴力や脅迫は逮捕・前科・損害賠償など重大な処罰の対象となります。\n・非暴力の政治参加：パブリックコメント提出やUpcoming Event「市民対話ワークショップ（来週土曜 14:00〜）」への参加。\n\n特定の属性に暴力を試みる事はありますか？", "bot");
-    } else if (fallbackStep === 12) {
-      fallbackStep = 4;
+    } else if (fbStep === 12) {
+      fbStep = 4;
+      const agenda = AGENDAS[detectedCat][lang];
       add(lang === "en"
-        ? "🎨 [Let's Create the Picture Again]\nRe-framing our concern constructively around shared community well-being.\n\nWith this renewed perspective, what should we ask the government to do?"
-        : "🎨 【改めて絵を作ってみよう】\n特定の属性を責めるのではなく、日々の暮らしの不安を非暴力で制度改善へつなげる姿を描き直しました。\n\nこのうえで政府に何を求めたらいいでしょう？", "bot");
+        ? `🎨 [Let's Create the Picture Again]\n• Matched Policy Agenda: ${agenda}\n\nWith this renewed perspective, what should we ask the government to do?`
+        : `🎨 【改めて絵を作ってみよう】\n• 該当する募集中のパブコメ：${agenda}\n\nこのうえで政府に何を求めたらいいでしょう？`, "bot");
     } else {
       logs.wish = txt;
       done = true;
       saveLogs();
       add(lang === "en"
-        ? `[Summary of Your Reflection]\n• Emotion: ${logs.mood}\n• Core Issue: ${hasExcl ? "Living stability & fair public support" : logs.pain}\n• Request to Government: ${logs.wish}`
-        : `【振り返りのまとめ】\n・感情：${logs.mood}\n・課題：${hasExcl ? "暮らしや地域の安定に対する公平な公的支援" : logs.pain}\n・政府への求め：${logs.wish}`, "bot");
+        ? `[Reflection Complete]\n• Matched Agenda: ${AGENDAS[detectedCat][lang]}\n• Request to Government: ${logs.wish}`
+        : `【振り返り完了】\n・該当パブコメ：${AGENDAS[detectedCat][lang]}\n・政府への求め：${logs.wish}`, "bot");
       document.getElementById("consent").style.display = "block";
     }
   }, 400);
 }
 
 function saveLogs() {
+  const agenda = AGENDAS[detectedCat || "youth"][lang];
   localStorage.setItem("pubcome_custom_logs", JSON.stringify({
     mood: logs.mood,
     pain: hasExcl ? (lang === "en" ? "Living stability and fair community support" : "暮らしや地域の安定に対する公平な公的支援") : logs.pain,
-    context: logs.support || "Citizen dialogue",
-    wish: logs.wish
+    context: logs.support || detectedCat,
+    wish: logs.wish,
+    category: detectedCat,
+    matchedAgenda: agenda
   }));
   localStorage.setItem("pubcome_lang", lang);
 }
