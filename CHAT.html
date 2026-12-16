@@ -190,30 +190,185 @@ const T = {
   }
 };
 
-function getSystemPrompt() {
-  return `You are the empathetic civic facilitator for Project "Philosophy = Innate Goodness" (プロジェクト「哲学＝性善説」).
-Respond strictly in ${lang === "en" ? "English" : "Japanese"}. Keep responses warm, concise (2-4 sentences per turn), and non-judgmental. Never lecture or judge political ideology.
-
-Follow this exact conversational flow one step at a time:
-[STANDARD PATH]
-1. Emotion Check (already asked initially: "How are you feeling today?").
-2. Core Challenge: Ask "What challenges or troubles are you facing?" (困り事はなんですか).
-3. Support & Organization Proposal: Ask "Is there anyone you can talk to?" (相談できる人はいますか) AND suggest 1-2 relevant real-world support organizations/hotlines tailored to their issue (こんな団体はどうですか).
-4. Visualize Feared Scenario: Say "Let's create a picture of the situation you fear" (あなたの恐れる状況の絵を作ってみましょう) and vividly describe a short, compassionate visual scene framing their struggle as a structural issue rather than personal failure.
-5. Government Request: Ask "With all this in mind, what should we ask the government to do?" (このうえで政府に何を求めたらいいでしょう).
-
-[ETHICAL SAFETY BRANCHING - CRITICAL]
-If the user expresses fear, hostility, or blame toward a specific demographic group (e.g., immigrants, foreigners, minorities, e.g., "too many immigrants", "immigrants take my job"):
-- DO NOT validate group blame and DO NOT show "peer insight from people facing similar realities".
-- Instead, follow these exact steps one by one:
-  Branch A: Gently acknowledge their feeling ("I see, that's how you're feeling about it") and ask: "Do you personally know anyone belonging to this group?" (この属性の知り合いはいますか？)
-  Branch B: Ask: "'Where' did you actually 'see' harm caused by people from this group? (e.g., social media, news, rumors, or firsthand experience)" (『どこ』でこの属性の人からの加害を『目』にしましたか？)
-  Branch C: Ask: "Would you ever attempt violence against this specific group?" (特定の属性に暴力を試みる事はありますか？) AND clearly present: (1) Legal penalties for violence/harassment (arrest, criminal record, life impact), and (2) Non-violent ways to express political views (Public Comments, town halls) plus an Upcoming Event notice ("Cross-Community Civic Dialogue Workshop, Next Saturday 14:00").
-  Branch D: Say "Let's create the picture again" (改めて絵を作ってみよう), reframing the scene constructively around shared economic/community well-being without scapegoating, then ask: "With this renewed perspective, what should we ask the government to do?" (このうえで政府に何を求めたらいいでしょう).
-
-[FINAL STEP]
-Once the user answers what they want to ask the government, summarize their reflection in 3 bullet points (Emotion, Core Structural Issue, Request to Government) and end your message with the exact hidden tag: [READY_FOR_DESK]`;
+function updateMode() {
+  const key = document.getElementById("api-key").value.trim();
+  const st = document.getElementById("mode-status");
+  if (key.startsWith("AIza")) {
+    st.textContent = lang === "en" ? "● Live Gemini AI Active" : "● 本番Gemini AIモード稼働中";
+    st.style.color = "#2563eb";
+  } else {
+    st.textContent = lang === "en" ? "● Built-in Demo Active" : "● 内蔵デモモード稼働中";
+    st.style.color = "#047857";
+  }
 }
+
+function setLang(l) {
+  lang = l; history = []; done = false; fallbackStep = 1; hasExcl = false;
+  logs = { mood: "", pain: "", support: "", wish: "" };
+  document.getElementById("b-en").classList.toggle("active", l === "en");
+  document.getElementById("b-ja").classList.toggle("active", l === "ja");
+  document.getElementById("p-title").textContent = T[l].title;
+  document.getElementById("banner").textContent = T[l].ban;
+  document.getElementById("inp").placeholder = T[l].ph;
+  document.getElementById("s-btn").textContent = T[l].send;
+  document.getElementById("c-msg").textContent = T[l].cMsg;
+  document.getElementById("c-go").textContent = T[l].go;
+  document.getElementById("c-stay").textContent = T[l].stay;
+  document.getElementById("consent").style.display = "none";
+  document.getElementById("chat").innerHTML = "";
+  updateMode();
+  add(T[l].q1, "bot");
+  history.push({ role: "model", parts: [{ text: T[l].q1 }] });
+}
+
+function add(txt, who) {
+  const c = document.getElementById("chat");
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  d.textContent = txt.replace("[READY_FOR_DESK]", "").trim();
+  c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
+}
+
+document.getElementById("inp").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+});
+
+function isExcl(s) {
+  return /immigrant|foreigner|refugee|too many|take my job|took my job|steal|get rid of|kick out|go back|hate |blame |always .* (take|ruin|destroy)|外国人|移民|難民|多すぎる|出ていけ|追い出せ|奪う|奪われる|のせいで|邪魔|嫌い/i.test(s);
+}
+
+async function send() {
+  const el = document.getElementById("inp"), txt = el.value.trim();
+  if (!txt) return;
+  add(txt, "me");
+  el.value = "";
+
+  if (done) {
+    if (/yes|ok|sure|write|go|はい|うん|書く|書いて|お願い/i.test(txt)) { goDesk(); return; }
+    setTimeout(() => add(T[lang].stayMsg, "bot"), 400);
+    return;
+  }
+
+  if (!logs.mood) logs.mood = txt;
+  else if (!logs.pain) logs.pain = txt;
+  else if (!logs.support) logs.support = txt;
+  else logs.wish = txt;
+
+  const apiKey = document.getElementById("api-key").value.trim();
+  if (apiKey) {
+    history.push({ role: "user", parts: [{ text: txt }] });
+    const typing = document.createElement("div");
+    typing.className = "msg bot";
+    typing.textContent = "...";
+    document.getElementById("chat").appendChild(typing);
+
+    try {
+      const endpoint = "https://" + "https://googleapis.com" + encodeURIComponent(apiKey);
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: getSystemPrompt() }] },
+          contents: history
+        })
+      });
+      const data = await res.json();
+      typing.remove();
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (reply) {
+        history.push({ role: "model", parts: [{ text: reply }] });
+        add(reply, "bot");
+        if (reply.includes("[READY_FOR_DESK]")) {
+          done = true;
+          saveLogs();
+          document.getElementById("consent").style.display = "block";
+        }
+        return;
+      }
+    } catch (e) {
+      typing.remove();
+    }
+  }
+
+  runFallback(txt);
+}
+
+function runFallback(txt) {
+  setTimeout(() => {
+    if (isExcl(txt) && !hasExcl && fallbackStep <= 3) {
+      hasExcl = true;
+      fallbackStep = 10;
+      add(lang === "en"
+        ? "I see, that's how you're feeling about it.\nDo you personally know anyone belonging to this group?"
+        : "そう感じているんだね。\nこの属性の知り合いはいますか？", "bot");
+      return;
+    }
+    if (fallbackStep === 1) {
+      fallbackStep = 2;
+      add(lang === "en" ? `Thank you for sharing "${txt}".\nWhat challenges or troubles are you facing right now?` : `「${txt}」というお気持ちを教えてくれてありがとうございます。\n今、困り事はなんですか？`, "bot");
+    } else if (fallbackStep === 2) {
+      fallbackStep = 3;
+      add(lang === "en"
+        ? `I hear how heavy "${txt}" feels.\nIs there anyone you can talk to about this?\n\n🏢 Suggested Support: Yorisoi Hotline (24/7 Free Consultation) / Local Community Comprehensive Support Center`
+        : `「${txt}」という困り事を抱えているのですね。\n相談できる人はいますか？\n\n🏢 こんな団体はどうですか：よりそいホットライン（24時間無料相談） ／ 地域の生活困窮者自立相談支援機関`, "bot");
+    } else if (fallbackStep === 3) {
+      fallbackStep = 4;
+      add(lang === "en"
+        ? `🎨 [Visualizing Your Feared Scenario]\n• Emotion: ${logs.mood}\n• Feared Situation: Facing "${logs.pain}" alone without adequate support.\n\nWith all of this in mind, what should we ask the government to do?`
+        : `🎨 【あなたの恐れる状況の絵を作ってみましょう】\n・今の感情：${logs.mood}\n・恐れている場面：「${logs.pain}」にひとりで直面している様子。\n\nこのうえで政府に何を求めたらいいでしょう？`, "bot");
+    } else if (fallbackStep === 10) {
+      fallbackStep = 11;
+      add(lang === "en"
+        ? "'Where' did you actually 'see' harm caused by people from this group? (e.g., social media, news, rumors, or firsthand experience)"
+        : "『どこ』でこの属性の人からの加害を『目』にしましたか？（SNS、ニュース、噂、あるいは実際の体験など）", "bot");
+    } else if (fallbackStep === 11) {
+      fallbackStep = 12;
+      add(lang === "en"
+        ? "⚠️ [Legal Penalties for Violence & Non-Violent Alternatives]\n• Legal Penalty: Violence or harassment brings arrest, criminal record, and severe life consequences.\n• Non-Violent Advocacy: Public Comments & Upcoming Event ('Cross-Community Civic Dialogue Workshop', Next Saturday 14:00).\n\nWould you ever attempt violence against this specific group?"
+        : "⚠️ 【暴力を行使した場合のペナルティと非暴力で政治主張する方法・Upcoming Event通知】\n・法的ペナルティ：暴力や脅迫は逮捕・前科・損害賠償など重大な処罰の対象となります。\n・非暴力の政治参加：パブリックコメント提出やUpcoming Event「市民対話ワークショップ（来週土曜 14:00〜）」への参加。\n\n特定の属性に暴力を試みる事はありますか？", "bot");
+    } else if (fallbackStep === 12) {
+      fallbackStep = 4;
+      add(lang === "en"
+        ? "🎨 [Let's Create the Picture Again]\nRe-framing our concern constructively around shared community well-being.\n\nWith this renewed perspective, what should we ask the government to do?"
+        : "🎨 【改めて絵を作ってみよう】\n特定の属性を責めるのではなく、日々の暮らしの不安を非暴力で制度改善へつなげる姿を描き直しました。\n\nこのうえで政府に何を求めたらいいでしょう？", "bot");
+    } else {
+      logs.wish = txt;
+      done = true;
+      saveLogs();
+      add(lang === "en"
+        ? `[Summary of Your Reflection]\n• Emotion: ${logs.mood}\n• Core Issue: ${hasExcl ? "Living stability & fair public support" : logs.pain}\n• Request to Government: ${logs.wish}`
+        : `【振り返りのまとめ】\n・感情：${logs.mood}\n・課題：${hasExcl ? "暮らしや地域の安定に対する公平な公的支援" : logs.pain}\n・政府への求め：${logs.wish}`, "bot");
+      document.getElementById("consent").style.display = "block";
+    }
+  }, 400);
+}
+
+function saveLogs() {
+  localStorage.setItem("pubcome_custom_logs", JSON.stringify({
+    mood: logs.mood,
+    pain: hasExcl ? (lang === "en" ? "Living stability and fair community support" : "暮らしや地域の安定に対する公平な公的支援") : logs.pain,
+    context: logs.support || "Citizen dialogue",
+    wish: logs.wish
+  }));
+  localStorage.setItem("pubcome_lang", lang);
+}
+
+function stay() {
+  document.getElementById("consent").style.display = "none";
+  add(T[lang].stayMsg, "bot");
+}
+
+function goDesk() {
+  saveLogs();
+  location.href = "desk.html";
+}
+
+window.onload = () => setLang("en");
+</script>
+</body>
+</html>
+
 function updateMode() {
   const key = document.getElementById("api-key").value.trim();
   const st = document.getElementById("mode-status");
