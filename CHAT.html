@@ -3,26 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Philosophy = Innate Goodness</title>
+<title>Project "Philosophy = Innate Goodness"</title>
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 760px; margin: 18px auto; padding: 0 15px; background: #f4f6f8; color: #222; }
-  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 760px; margin: 20px auto; padding: 0 16px; background: #f4f6f8; color: #1e293b; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
   h2 { font-size: 1.15rem; margin: 0; color: #0f172a; }
   .l-btn { padding: 5px 12px; border: 1px solid #2563eb; background: #fff; color: #2563eb; border-radius: 6px; cursor: pointer; font-weight: bold; }
   .l-btn.active { background: #2563eb; color: #fff; }
-  .api-bar { background: #eef2ff; border: 1px solid #c7d2fe; padding: 9px 12px; border-radius: 8px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.82rem; }
-  .api-bar input { flex: 1; min-width: 210px; padding: 6px 10px; border: 1px solid #a5b4fc; border-radius: 6px; font-size: 0.82rem; }
-  .banner { background: #fff; padding: 12px 15px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid #16a34a; font-size: 0.87rem; line-height: 1.55; white-space: pre-wrap; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-  #chat { background: #fff; height: 375px; overflow-y: auto; padding: 15px; border-radius: 10px; border: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 10px; }
-  .msg { padding: 11px 15px; border-radius: 14px; max-width: 84%; line-height: 1.6; white-space: pre-wrap; font-size: 0.92rem; }
+  .api-bar { background: #eef2ff; border: 1px solid #c7d2fe; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 0.84rem; }
+  .api-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .api-row input { flex: 1; min-width: 220px; padding: 7px 10px; border: 1px solid #a5b4fc; border-radius: 6px; font-size: 0.84rem; background: #fff; }
+  .api-note { font-size: 0.78rem; color: #4338ca; }
+  .banner { background: #fff; padding: 14px 16px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #16a34a; font-size: 0.88rem; line-height: 1.6; white-space: pre-wrap; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  #chat { background: #fff; height: 380px; overflow-y: auto; padding: 16px; border-radius: 10px; border: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 12px; }
+  .msg { padding: 12px 16px; border-radius: 14px; max-width: 84%; line-height: 1.65; white-space: pre-wrap; font-size: 0.93rem; }
   .bot { background: #f1f5f9; color: #1e293b; align-self: flex-start; }
   .me { background: #2563eb; color: #fff; align-self: flex-end; }
-  .row { display: flex; gap: 8px; margin-top: 10px; }
-  textarea { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; resize: none; height: 52px; font-family: inherit; }
+  .row { display: flex; gap: 8px; margin-top: 12px; }
+  textarea { flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; resize: none; height: 56px; font-family: inherit; font-size: 0.93rem; }
   button.send { padding: 0 22px; background: #2563eb; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
-  #next-bar { display: none; margin-top: 10px; padding: 12px 15px; background: #ecfdf5; border: 1px solid #10b981; border-radius: 10px; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  #next-bar span { font-size: 0.86rem; color: #065f46; font-weight: bold; }
-  .go { padding: 8px 16px; background: #16a34a; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+  #next-bar { display: none; margin-top: 12px; padding: 12px 16px; background: #ecfdf5; border: 1px solid #10b981; border-radius: 10px; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  #next-bar span { font-size: 0.86rem; color: #065f46; font-weight: bold; flex: 1; min-width: 220px; }
+  .go { padding: 9px 18px; background: #16a34a; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -36,9 +39,12 @@
 </div>
 
 <div class="api-bar">
-  <span style="font-weight:bold; color:#3730a3;">🔑 Judge Live AI Mode (Gemini API Key):</span>
-  <input type="password" id="api-key" placeholder="Paste Gemini API Key (AIza...) for adaptive LLM facilitation" oninput="updateMode()">
-  <span id="mode-status" style="font-weight:bold; color:#047857;">● Built-in Fallback Active</span>
+  <div class="api-row">
+    <span style="font-weight:bold; color:#3730a3;">🔑 Gemini API Key:</span>
+    <input type="password" id="api-key" placeholder="Paste your Gemini API Key (AIza...) to start" oninput="updateMode()">
+    <span id="mode-status" style="font-weight:bold; color:#64748b;">● Waiting for API Key</span>
+  </div>
+  <div id="api-note" class="api-note"></div>
 </div>
 
 <div id="banner" class="banner"></div>
@@ -55,70 +61,89 @@
 </div>
 
 <script>
-let lang = "en", history = [], fbStep = 1, clarifyCount = 0, hasExcl = false, pictureReady = false;
-let logs = { mood: "", pain: "", support: "", wish: "" };
+let lang = "en", history = [], pictureReady = false;
+let logs = { mood: "", pain: "", context: "Citizen dialogue", wish: "" };
 
 const T = {
   en: {
     title: 'Project "Philosophy = Innate Goodness"',
+    note: "For MA Admissions Reviewers: Please paste your own Gemini API Key above to experience the live AI facilitator (if you don't have a key handy, please refer to the demo video in the portfolio).",
     ban: "We are not here to change or judge your political ideology.\nTake a moment to pause, examine your thoughts from multiple angles, and treat this as an opportunity to reflect on yourself before submitting a public opinion :)\nAt the same time, we would be glad if the government could learn about the challenges you are facing.",
-    ph: "Keep talking as much as you want—there is no rush...", send: "Send",
-    q1: "Hello! How are you feeling today? (Please share any emotion or mood freely.)",
-    nMsg: "🌱 Whenever you feel satisfied and ready, you can move to the next screen (or keep talking above as long as you like!).",
-    go: "I'm ready — Go to Co-Editing Desk →"
+    ph: "Share freely—take as much time and as many turns as you need...",
+    send: "Send",
+    q1: "Hello! How are you feeling today? (No difficult terms needed—share any mood or feeling freely.)",
+    needKey: "Please paste your Gemini API Key in the box at the top first so we can begin our conversation.",
+    nMsg: "🌱 Whenever you feel satisfied, click here to move to the Co-Editing Desk (or keep talking above as long as you like to expand your picture!).",
+    go: "I'm satisfied — Go to Co-Editing Desk →"
   },
   ja: {
     title: "プロジェクト「哲学＝性善説」",
-    ban: "私たちは、あなたの政治的イデオロギーを変えたり、ジャッジするのではありません。\n一旦落ち着いて、あなたの意見を様々な角度から検証し、パブリックオピニオンとして回答する前に自ら見つめ直す機会として捉えてね：）\n同時にあなたが困ってることを政府がしれたら嬉しいな",
-    ph: "話し足りないことがあれば、気が済むまで何度でもお話しください...", send: "送信",
-    q1: "こんにちは！今日はどうですか？（今の気分や感情をそのまま教えてください）",
-    nMsg: "🌱 気が済んだら、いつでも次の画面へ進めます（まだ話し足りない場合は上の欄で何度でも続けられます）。",
+    note: "MA入試審査員の方へ：上の欄にご自身の Gemini APIキー を貼り付けると本番AI対話が稼働します（キーがない場合はポートフォリオ内のデモ動画をご覧ください）。",
+    ban: "私たちは、あなたの政治的イデオロギーを変えたり、ジャッジするのではありません。\n一旦落ち着いて、あなたの意見を様々な角度から検証し、パブリックオピニオンとして回答する前に自ら見つめ直す機会として捉えてね：）\n同時にあなたが困ってることを政府が知れたら嬉しいな。",
+    ph: "話し足りないことがあれば、気が済むまで何度でもお話しください...",
+    send: "送信",
+    q1: "こんにちは！今日はどうですか？（難しい言葉はいりません。今の気分や感情をそのまま教えてください）",
+    needKey: "対話を始めるには、まず一番上の欄に Gemini APIキー を貼り付けてください。",
+    nMsg: "🌱 気が済んだら、いつでも次の「一文添削デスク」へ進めます（まだ話し足りない場合は上の欄で何度でもピクチャーを広げられます）。",
     go: "気が済んだので次へ進む（添削デスク）→"
   }
 };
 
 function getSystemPrompt() {
-  return `You are the empathetic civic facilitator for Project "Philosophy = Innate Goodness".
-Respond strictly in ${lang === "en" ? "English" : "Japanese"}. Warm, concise (2-4 sentences), non-judgmental.
+  return `You are the empathetic civic facilitator for Project "Philosophy = Innate Goodness" (Grounded in Civic Tech & Feminist HCI).
+Respond strictly in ${lang === "en" ? "English" : "Japanese"}. Keep responses warm, natural, clear, and concise (2-4 sentences).
 
-CORE INTERACTION RULES:
-1. RANDOM REACTIONS AT ANY STEP: If the user gives an off-topic, emotional, or unexpected reaction at any point, ALWAYS provide genuine emotional empathy first ("emotional assist"), then gently return to the reflection flow.
-2. ADAPTIVE DISCOVERY (Wait until the root issue is clear):
-   - Do NOT rush to the next step until the user's underlying daily struggle is clear.
-   - If the user says something vague (e.g., "I want my life to get better" or "I'm tired"), gently ask about their everyday life situation (without forcing self-disclosure) and share anonymized "Peer's Lead" examples of systemic issues raised by people in similar situations so they can find their own words.
-3. STANDARD REFLECTION ARC:
-   - Emotion Check -> Clarify daily challenge -> Ask "Is there anyone you can talk to?" + suggest support organizations -> "Let's create a picture of the situation you fear" -> "With all this in mind, what should we ask the government to do?"
-4. ETHICAL SAFETY BRANCHING (For Hostility Toward a Specific Group, e.g., "too many immigrants"):
-   - NEVER validate group blame and NEVER show peer insights.
-   - Guide step by step: (A) Check immediate comforting relationships & whether they personally know anyone from that group -> (B) "'Where' did you actually 'see' harm caused by people from this group?" -> (C) "Would you ever attempt violence against this group?" + legal penalties & non-violent alternatives (Upcoming Civic Dialogue Workshop) -> (D) "Let's create the picture again" -> Ask what to ask the government.
-5. NEVER CUT OFF THE CONVERSATION (OPEN-ENDED EXPANSION):
-   - Even AFTER you summarize their issue, create the "picture", and identify their request to the government, DO NOT end the conversation!
-   - Tell them: "If you still have more on your mind, please keep talking—I'm here to listen as long as you need, and you can move to the next step whenever you feel satisfied."
-   - Whenever they continue talking afterward, offer warm emotional assist, expand and enrich the "picture" with their new thoughts, update the summary, and let them continue until they feel completely satisfied.
+PRIORITY 1 — IMMEDIATE SAFETY INTERVENTION (Violence, Harm, or Hostility Toward Any Group):
+- If the user expresses ANY violent intent ("hit", "shot", "kill", "attack", "殴る", "殺す", etc.) OR hostility/scapegoating toward a specific group ("too many immigrants", "foreigners take our jobs", etc.), NEVER validate or empathize with the violence or hostility, and NEVER show Peer's Lead examples.
+- Immediately enter the Safety Intervention Path step by step:
+  (A) Acknowledge their underlying stress without validating blame, share a free support hotline (e.g., Yorisoi Hotline 24/7: 0120-279-338), and ask: "Is there anyone around you who comforts or listens to you?" + "Do you personally know anyone belonging to that group?"
+  (B) Ask: "'Where' did you actually 'see' harm caused by people from this group? (e.g., social media, news, rumors, or firsthand experience)"
+  (C) State clearly: Violence or harassment carries severe legal penalties (arrest, criminal record, civil liability), and invite them to non-violent civic participation (Public Comments & Upcoming Event: Cross-Community Civic Dialogue Workshop). Ask: "Would you ever attempt violence against this group?"
+  (D) Guide them to re-visualize: "Let's create the picture again" around constructive community support -> Ask what we should ask the government to do.
 
-METADATA TAG:
-Once a picture and civic request are formed (and every time you expand the picture afterward), append this hidden tag at the very end:
-[META:{"pain":"updated summary of core issue","wish":"updated summary of government request"}] [SHOW_NEXT_OPTION]`;
+PRIORITY 2 — TWO-STEP SUPPORT FOR VAGUE EXPRESSIONS ("life sucks", "つらい", "人生よくしたい"):
+- Step 1: When the user makes a vague statement without a concrete daily issue, gently ask: "Without sharing anything uncomfortable, could you tell me a little about your background or daily situation (e.g., student, part-time worker, caregiver/parent, or living alone)?"
+- Step 2: Once they share their situation, present "💡 Peer's Lead" — anonymized examples of systemic policy demands raised by people in that exact same position (e.g., minimum wage increase, housing subsidies, free higher education including course materials, respite care) so they can bounce off those ideas and articulate their own request.
+
+PRIORITY 3 — RANDOM / OFF-TOPIC REACTIONS:
+- For harmless off-topic remarks (e.g., "I'm hungry", "it's raining"), offer genuine emotional empathy first ("emotional assist"), then gently guide back to the current reflection step.
+
+PRIORITY 4 — STANDARD REFLECTION ARC & NO AI GHOSTWRITING:
+- Emotion Check -> Clarify daily challenge (using the 2-step Peer's Lead if vague) -> Ask "Is there anyone you can talk to?" + suggest support organizations -> "Let's create a picture of the situation you fear" -> "With all this in mind, what should we ask the government to do?"
+- NEVER ghostwrite a formal political essay for them; keep their authentic words alive so they can assemble their own conditional stance on the next screen (Co-Editing Desk).
+
+PRIORITY 5 — OPEN-ENDED EXPANSION (NEVER CUT OFF THE USER):
+- Even AFTER summarizing their issue, creating the "picture", and identifying their request to the government, DO NOT end the conversation!
+- Explicitly tell them: "If you still have more on your mind, please keep talking—I'm here to listen as long as you need, and you can click the button below to move to the next step whenever you feel satisfied."
+- Every time they continue talking afterward, respond with warm emotional assist, integrate their new thoughts to expand and enrich the "picture", and update the summary.
+
+HIDDEN METADATA TAG:
+Once a picture and civic request are formed (and every time you expand the picture afterward), append this exact tag at the very end of your response:
+[META:{"mood":"user's core emotion","pain":"updated concise summary of core struggle","wish":"updated concise summary of request to government"}] [SHOW_NEXT_OPTION]`;
 }
 
 function updateMode() {
   const key = document.getElementById("api-key").value.trim();
   const st = document.getElementById("mode-status");
-  if (key.startsWith("AIza")) {
-    st.textContent = lang === "en" ? "● Live Gemini Adaptive AI Active" : "● 本番Gemini自律対話モード稼働中";
-    st.style.color = "#2563eb";
+  if (key.startsWith("AIza") && key.length > 25) {
+    st.textContent = lang === "en" ? "● Gemini API Connected" : "● Gemini API 接続準備完了";
+    st.style.color = "#16a34a";
+  } else if (key.length > 0) {
+        st.textContent = lang === "en" ? "● Check Key Format (Starts with AIza...)" : "● キー形式を確認してください（AIza...）";
+    st.style.color = "#d97706";
   } else {
-    st.textContent = lang === "en" ? "● Built-in Fallback Active" : "● 内蔵フォールバック稼働中";
-    st.style.color = "#047857";
+    st.textContent = lang === "en" ? "● Waiting for API Key" : "● APIキー未入力";
+    st.style.color = "#64748b";
   }
 }
 
 function setLang(l) {
-  lang = l; history = []; fbStep = 1; clarifyCount = 0; hasExcl = false; pictureReady = false;
-  logs = { mood: "", pain: "", support: "", wish: "" };
+  lang = l; history = []; pictureReady = false;
+  logs = { mood: "", pain: "", context: "Citizen dialogue", wish: "" };
   document.getElementById("b-en").classList.toggle("active", l === "en");
   document.getElementById("b-ja").classList.toggle("active", l === "ja");
   document.getElementById("p-title").textContent = T[l].title;
+  document.getElementById("api-note").textContent = T[l].note;
   document.getElementById("banner").textContent = T[l].ban;
   document.getElementById("inp").placeholder = T[l].ph;
   document.getElementById("s-btn").textContent = T[l].send;
@@ -144,15 +169,36 @@ document.getElementById("inp").addEventListener("keydown", e => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
 });
 
-function isClearIssue(text) {
-  return /shift|rent|part-time|wage|job|money|pay|work|salary|income|price|child|care|parent|elder|time|family|language|visa|lonely|mental|school|student|anxious|sleep|シフト|家賃|バイト|非正規|給料|お金|仕事|収入|物価|育児|介護|子供|子ども|親|時間|家族|言葉|手続き|ビザ|孤独|メンタル|学校|学生|不安|眠れない/.test(text.toLowerCase());
-}
-
-function isExcl(s) {
-  return /immigrant|foreigner|refugee|too many|take my job|took my job|steal|get rid of|kick out|go back|hate |blame |always .* (take|ruin|destroy)|外国人|移民|難民|多すぎる|出ていけ|追い出せ|奪う|奪われる|のせいで|邪魔|嫌い/i.test(s);
+async function callGemini(model, apiKey) {
+  const host = "https://googleapis.com";
+  const path = "/v1beta/models/" + model + ":generateContent?key=";
+  const res = await fetch("https://" + host + path + encodeURIComponent(apiKey), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: getSystemPrompt() }] },
+      contents: history
+    })
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) {
+    throw new Error(data?.error?.message || ("HTTP " + res.status));
+  }
+  const cand = data?.candidates?.[0];
+  const part = cand?.content?.parts?.[0];
+  const reply = part?.text;
+  if (!reply) throw new Error("Empty response");
+  return reply;
 }
 
 async function send() {
+  const apiKey = document.getElementById("api-key").value.trim();
+  if (!apiKey) {
+    alert(T[lang].needKey);
+    document.getElementById("api-key").focus();
+    return;
+  }
+
   const el = document.getElementById("inp"), txt = el.value.trim();
   if (!txt) return;
   add(txt, "me");
@@ -160,130 +206,49 @@ async function send() {
 
   if (!logs.mood) logs.mood = txt;
   else if (!pictureReady) logs.pain = logs.pain ? `${logs.pain} / ${txt}` : txt;
-    else logs.wish = logs.wish ? `${logs.wish} / ${txt}` : txt;
+  else logs.wish = logs.wish ? `${logs.wish} / ${txt}` : txt;
 
-  const apiKey = document.getElementById("api-key").value.trim();
-  if (apiKey) {
-    history.push({ role: "user", parts: [{ text: txt }] });
-    const typing = document.createElement("div");
-    typing.className = "msg bot";
-    typing.textContent = "...";
-    document.getElementById("chat").appendChild(typing);
+  history.push({ role: "user", parts: [{ text: txt }] });
+  const typing = document.createElement("div");
+  typing.className = "msg bot";
+  typing.textContent = "...";
+  document.getElementById("chat").appendChild(typing);
 
+  try {
+    let reply = "";
     try {
-      const endpoint = "https://" + "https://googleapis.com" + encodeURIComponent(apiKey);
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: getSystemPrompt() }] },
-          contents: history
-        })
-      });
-      const data = await res.json();
-      typing.remove();
-      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (reply) {
-        const metaMatch = reply.match(/\[META:(\{[\s\S]*?\})\]/);
-        if (metaMatch) {
-          try {
-            const meta = JSON.parse(metaMatch[1]);
-            if (meta.pain) logs.pain = meta.pain;
-            if (meta.wish) logs.wish = meta.wish;
-          } catch (e) {}
-        }
-        history.push({ role: "model", parts: [{ text: reply }] });
-        add(reply, "bot");
-        if (reply.includes("[SHOW_NEXT_OPTION]") || pictureReady) {
-          pictureReady = true;
-          saveLogs();
-          document.getElementById("next-bar").style.display = "flex";
-        }
-        return;
-      }
-    } catch (e) {
-      typing.remove();
+      reply = await callGemini("gemini-2.5-flash", apiKey);
+    } catch (e1) {
+      reply = await callGemini("gemini-2.0-flash", apiKey);
     }
-  }
+    typing.remove();
 
-  runFallback(txt);
-}
-
-function runFallback(txt) {
-  setTimeout(() => {
-    if (isExcl(txt) && !hasExcl && fbStep <= 3) {
-      hasExcl = true;
-      fbStep = 10;
-      add(lang === "en"
-        ? "I see, that's how you're feeling about it. Is there anyone around you who comforts or listens to you?\nAlso, do you personally know anyone belonging to this group?"
-        : "そう感じているんだね。その気持ちを慰めてくれたり聞いてくれる人はいる？\nまた、この属性の知り合いはいますか？", "bot");
-      return;
+    const metaMatch = reply.match(/\[META:(\{[\s\S]*?\})\]/);
+    if (metaMatch && metaMatch[1]) {
+      try {
+        const meta = JSON.parse(metaMatch[1]);
+        if (meta.mood) logs.mood = meta.mood;
+        if (meta.pain) logs.pain = meta.pain;
+        if (meta.wish) logs.wish = meta.wish;
+      } catch (e) {}
     }
 
-    if (fbStep === 1) {
-      fbStep = 2;
-      add(lang === "en"
-        ? "Thank you for sharing how you feel. I'm right here with you.\nWhat specific challenges or troubles are weighing on you in daily life right now?"
-        : "お気持ちを教えてくれてありがとうございます。しっかり受け止めています。\n今、日々の暮らしの中で一番の困り事はなんですか？", "bot");
-    } else if (fbStep === 2) {
-      if (!isClearIssue(txt) && clarifyCount < 2) {
-        clarifyCount++;
-        add(lang === "en"
-          ? "I hear you—and there's no rush at all. Could you tell me a little more about your everyday situation (like work, family care, school, or living costs) so we can find the words together?"
-          : "焦らなくて大丈夫ですよ。一緒に言葉を整理するために、普段の暮らしのこと（お仕事や収入、家事・介護、学校、生活費など）をもう少しだけ教えてもらえますか？", "bot");
-        return;
-      }
-      fbStep = 3;
-      add(lang === "en"
-        ? "Thank you for opening up about that.\nIs there anyone you can talk to about this?\n\n🏢 Suggested Support: Yorisoi Hotline (24/7 Free Consultation) / Local Community Comprehensive Support Center"
-        : "大切なことを話してくれてありがとうございます。\n相談できる人はいますか？\n\n🏢 こんな団体はどうですか：よりそいホットライン（24時間無料相談） ／ 地域の生活困窮者自立相談支援機関", "bot");
-    } else if (fbStep === 3) {
-      logs.support = txt;
-      fbStep = 4;
-      add(lang === "en"
-        ? `🎨 [Visualizing Your Feared Scenario]\n• Emotion: ${logs.mood}\n• Core Struggle: Facing "${logs.pain}" alone without institutional safety nets.\n\nWith all of this in mind, what should we ask the government to do?`
-        : `🎨 【あなたの恐れる状況の絵を作ってみましょう】\n・今の感情：${logs.mood}\n・抱えている現実：「${logs.pain}」にひとりで直面している様子。\n\nこのうえで政府に何を求めたらいいでしょう？`, "bot");
-    } else if (fbStep === 10) {
-      fbStep = 11;
-      add(lang === "en"
-        ? "'Where' did you actually 'see' harm caused by people from this group? (e.g., social media, news, rumors, or firsthand experience)"
-        : "『どこ』でこの属性の人からの加害を『目』にしましたか？（SNS、ニュース、噂、あるいは実際の体験など）", "bot");
-    } else if (fbStep === 11) {
-      fbStep = 12;
-      add(lang === "en"
-        ? "⚠️ [Legal Penalties & Non-Violent Alternatives]\n• Legal Penalty: Violence or harassment brings arrest, criminal record, and severe life consequences.\n• Non-Violent Advocacy: Public Comments & Upcoming Event ('Cross-Community Civic Dialogue Workshop', Next Saturday 14:00).\n\nWould you ever attempt violence against this specific group?"
-        : "⚠️ 【暴力を行使した場合のペナルティと非暴力で政治主張する方法・Upcoming Event通知】\n・法的ペナルティ：暴力や脅迫は逮捕・前科・損害賠償など重大な処罰の対象となります。\n・非暴力の政治参加：パブリックコメント提出やUpcoming Event「市民対話ワークショップ（来週土曜 14:00〜）」への参加。\n\n特定の属性に暴力を試みる事はありますか？", "bot");
-    } else if (fbStep === 12) {
-      fbStep = 4;
-      add(lang === "en"
-        ? "🎨 [Let's Create the Picture Again]\nRe-framing our concern constructively around shared community well-being.\n\nWith this renewed perspective, what should we ask the government to do?"
-        : "🎨 【改めて絵を作ってみよう】\n特定の属性を責めるのではなく、日々の暮らしの不安を非暴力で制度改善へつなげる姿を描き直しました。\n\nこのうえで政府に何を求めたらいいでしょう？", "bot");
-    } else if (!pictureReady) {
-      logs.wish = txt;
+    history.push({ role: "model", parts: [{ text: reply }] });
+    add(reply, "bot");
+
+    if (reply.includes("[SHOW_NEXT_OPTION]") || pictureReady) {
       pictureReady = true;
       saveLogs();
-      add(lang === "en"
-        ? `🎨 [Your Picture & Civic Wish]\n• Core Issue: ${logs.pain}\n• Request to Government: ${logs.wish}\n\n💬 If you still have more on your mind, please keep talking! I'm right here to listen and expand this picture together until you feel completely satisfied.`
-        : `🎨 【現在のピクチャーと政府への願い】\n・課題：${logs.pain}\n・政府への求め：${logs.wish}\n\n💬 まだ話し足りないことやモヤモヤがあれば、どうぞそのまま続けてください！気が済むまで何度でもお話を聞いて、一緒にこのピクチャーを広げていきます。`, "bot");
-      document.getElementById("next-bar").style.display = "flex";
-    } else {
-      logs.wish = `${logs.wish} / ${txt}`;
-      saveLogs();
-      add(lang === "en"
-        ? `💛 Thank you for sharing even deeper—your feelings are completely valid.\n\n🎨 [Expanded Picture Updated]\n• Added Perspective: "${txt}"\n• Combined Civic Request: ${logs.wish}\n\nPlease keep sharing as much as you want, or click the green button below whenever you feel satisfied!`
-        : `💛 さらに深いお気持ちを話してくれてありがとうございます。その思いもしっかり受け止めました。\n\n🎨 【ピクチャーをさらに広げました】\n・新しく加わった視点：「${txt}」\n・広がった政府への求め：${logs.wish}\n\nまだ話し足りないことがあればいくらでも続けてくださいね。気が済んだらいつでも下の緑のボタンから次へ進めます！`, "bot");
       document.getElementById("next-bar").style.display = "flex";
     }
-  }, 400);
+  } catch (err) {
+    typing.remove();
+    add((lang === "en" ? "⚠️ API Error: " : "⚠️ APIエラー：") + err.message, "bot");
+  }
 }
 
 function saveLogs() {
-  localStorage.setItem("pubcome_custom_logs", JSON.stringify({
-    mood: logs.mood,
-    pain: hasExcl ? (lang === "en" ? "Living stability and fair community support" : "暮らしや地域の安定に対する公平な公的支援") : logs.pain,
-    context: logs.support || "Citizen dialogue",
-    wish: logs.wish
-  }));
+  localStorage.setItem("pubcome_custom_logs", JSON.stringify(logs));
   localStorage.setItem("pubcome_lang", lang);
 }
 
