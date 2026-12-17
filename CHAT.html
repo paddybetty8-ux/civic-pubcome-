@@ -95,17 +95,15 @@ Append at the end once picture & wish are formed: [META:{"mood":"emotion","pain"
 function updateMode() {
   const key = document.getElementById("api-key").value.replace(/\s+/g, "");
   const st = document.getElementById("mode-status");
-  if (key.startsWith("AIza") && key.length > 25) {
+  if (key.length > 15) {
     st.textContent = lang === "en" ? "● Gemini API Connected" : "● Gemini API 接続準備完了";
     st.style.color = "#16a34a";
-  } else if (key.length > 0) {
-    st.textContent = lang === "en" ? "● Check Key Format (Starts with AIza...)" : "● キー形式を確認（AIza...）";
-    st.style.color = "#d97706";
   } else {
     st.textContent = lang === "en" ? "● Waiting for API Key" : "● APIキー未入力";
     st.style.color = "#64748b";
   }
 }
+
 
 function setLang(l) {
   lang = l; history = []; pictureReady = false;
