@@ -206,14 +206,20 @@ async function send() {
   else logs.wish = logs.wish ? logs.wish + " / " + txt : txt;
 
   history.push({ role: "user", parts: [{ text: txt }] });
-  const typing = document.createElement("div");
+   const typing = document.createElement("div");
   typing.className = "msg bot";
   typing.textContent = "...";
   document.getElementById("chat").appendChild(typing);
 
   try {
-    const reply = await callGemini("gemini-3.8-flash", apiKey);
+    let reply = "";
+    try {
+      reply = await callGemini("gemini-3.8-flash", apiKey);
+    } catch (e1) {
+      reply = await callGemini("gemini-3.8-flash-lite", apiKey);
+    }
     typing.remove();
+
 
     const metaParts = reply.split("[META:");
     if (metaParts.length > 1) {
