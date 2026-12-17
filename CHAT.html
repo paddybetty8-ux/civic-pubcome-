@@ -211,14 +211,12 @@ async function send() {
   typing.textContent = "...";
   document.getElementById("chat").appendChild(typing);
 
-  try {
-    let reply = "";
-    try {
-      reply = await callGemini("gemini-2.5-flash", apiKey);
+      try {
+      reply = await callGemini("gemini-3.8-flash", apiKey);
     } catch (e1) {
-      reply = await callGemini("gemini-2.0-flash", apiKey);
+      reply = await callGemini("gemini-3.8-flash", apiKey);
     }
-    typing.remove();
+
 
     const metaMatch = reply.match(new RegExp("\\[META:(\\{[\\s\\S]*?\\})\\]"));
     if (metaMatch && metaMatch.at(1)) {
