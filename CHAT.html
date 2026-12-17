@@ -171,7 +171,8 @@ document.getElementById("inp").addEventListener("keydown", e => {
 
 async function callGemini(model, apiKey) {
   const cleanKey = apiKey.replace(/\s+/g, "");
-  const url = `https://googleapis.com{model}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+  const base = "https://googleapis.com";
+  const url = base + model + ":generateContent?key=" + encodeURIComponent(cleanKey);
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -190,6 +191,7 @@ async function callGemini(model, apiKey) {
   if (!reply) throw new Error("Empty response");
   return reply;
 }
+
 
 
 async function send() {
