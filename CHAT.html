@@ -170,9 +170,9 @@ document.getElementById("inp").addEventListener("keydown", e => {
 });
 
 async function callGemini(model, apiKey) {
-  const host = "https://googleapis.com";
-  const path = "/v1beta/models/" + model + ":generateContent?key=";
-  const res = await fetch("https://" + host + path + encodeURIComponent(apiKey), {
+  const cleanKey = apiKey.replace(/\s+/g, "");
+  const url = `https://googleapis.com{model}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+  const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -190,6 +190,7 @@ async function callGemini(model, apiKey) {
   if (!reply) throw new Error("Empty response");
   return reply;
 }
+
 
 async function send() {
   const apiKey = document.getElementById("api-key").value.trim();
