@@ -211,17 +211,15 @@ async function send() {
   typing.textContent = "...";
   document.getElementById("chat").appendChild(typing);
 
-      try {
-      reply = await callGemini("gemini-3.8-flash", apiKey);
-    } catch (e1) {
-      reply = await callGemini("gemini-3.8-flash", apiKey);
-    }
+  try {
+    const reply = await callGemini("gemini-3.8-flash", apiKey);
+    typing.remove();
 
-
-    const metaMatch = reply.match(new RegExp("\\[META:(\\{[\\s\\S]*?\\})\\]"));
-    if (metaMatch && metaMatch.at(1)) {
+    const metaParts = reply.split("[META:");
+    if (metaParts.length > 1) {
+      const jsonStr = metaParts[1].split("]")[0];
       try {
-        const meta = JSON.parse(metaMatch.at(1));
+        const meta = JSON.parse(jsonStr);
         if (meta.mood) logs.mood = meta.mood;
         if (meta.pain) logs.pain = meta.pain;
         if (meta.wish) logs.wish = meta.wish;
@@ -231,7 +229,7 @@ async function send() {
     history.push({ role: "model", parts: [{ text: reply }] });
     add(reply, "bot");
 
-    if (reply.includes("[SHOW_NEXT_OPTION]") || pictureReady) {
+    if (reply.indexOf("[SHOW_NEXT_OPTION]") !== -1 || pictureReady) {
       pictureReady = true;
       saveLogs();
       document.getElementById("next-bar").style.display = "flex";
@@ -252,7 +250,8 @@ function goDesk() {
   location.href = "desk.html";
 }
 
-window.onload = () => setLang("en");
+window.onload = function() { setLang("en"); };
 </script>
 </body>
 </html>
+
