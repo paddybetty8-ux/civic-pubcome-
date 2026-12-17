@@ -39,7 +39,7 @@
 <div class="api-bar">
   <div class="api-row">
     <span style="font-weight:bold; color:#3730a3;">🔑 Gemini API Key:</span>
-    <input type="password" id="api-key" placeholder="Paste your Gemini API Key (AIza...) to start" oninput="updateMode()">
+    <input type="password" id="api-key" placeholder="Paste your Gemini API Key to start" oninput="updateMode()">
     <span id="mode-status" style="font-weight:bold; color:#64748b;">● Waiting for API Key</span>
   </div>
   <div id="api-note" class="api-note"></div>
@@ -65,7 +65,7 @@ const T = {
     ban: "We are not here to change or judge your political ideology.\nTake a moment to pause, examine your thoughts from multiple angles, and treat this as an opportunity to reflect on yourself before submitting a public opinion :)\nAt the same time, we would be glad if the government could learn about the challenges you are facing.",
     ph: "Share freely—take as much time and as many turns as you need...", send: "Send",
     q1: "Hello! How are you feeling today? (No difficult terms needed—share any mood or feeling freely.)",
-    needKey: "Please paste your Gemini API Key (AIza...) at the top first.",
+    needKey: "Please paste your Gemini API Key at the top first.",
     nMsg: "🌱 Whenever you feel satisfied, click here to move to the Co-Editing Desk (or keep talking above to expand your picture!).",
     go: "I'm satisfied — Go to Co-Editing Desk →"
   },
@@ -75,7 +75,7 @@ const T = {
     ban: "私たちは、あなたの政治的イデオロギーを変えたり、ジャッジするのではありません。\n一旦落ち着いて、あなたの意見を様々な角度から検証し、パブリックオピニオンとして回答する前に自ら見つめ直す機会として捉えてね：）\n同時にあなたが困ってることを政府が知れたら嬉しいな。",
     ph: "話し足りないことがあれば、気が済むまで何度でもお話しください...", send: "送信",
     q1: "こんにちは！今日はどうですか？（難しい言葉はいりません。今の気分や感情をそのまま教えてください）",
-    needKey: "対話を始めるには、まず上の欄に Gemini APIキー（AIza...）を貼り付けてください。",
+    needKey: "対話を始めるには、まず上の欄に Gemini APIキー を貼り付けてください。",
     nMsg: "🌱 気が済んだら、いつでも次の「一文添削デスク」へ進めます（まだ話し足りない場合は上の欄で何度でもピクチャーを広げられます）。",
     go: "気が済んだので次へ進む（添削デスク）→"
   }
@@ -103,7 +103,6 @@ function updateMode() {
     st.style.color = "#64748b";
   }
 }
-
 
 function setLang(l) {
   lang = l; history = []; pictureReady = false;
@@ -139,21 +138,21 @@ document.getElementById("inp").addEventListener("keydown", e => {
 
 async function callGemini(model, apiKey) {
   const cleanKey = apiKey.replace(/\s+/g, "");
-  const url = "https:/" + "/generativelanguage" + "about:sanitized" + model + ":generateContent?key=" + encodeURIComponent(cleanKey);
-  const res = await fetch(url, {
+  const ep = "https:" + "//https://googleapis.com" + "/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(cleanKey);
+  const res = await fetch(ep, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-   async function callGemini(model, apiKey) {
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: getSystemPrompt() }] }, contents: history })
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) throw new Error(data?.error?.message || ("HTTP " + res.status));
+async function callGemini(model, apiKey) {
   const cleanKey = apiKey.replace(/\s+/g, "");
-  const h = ["https:/", "/generativelanguage", ".googleapis", ".com", "/v1beta", "/models/"].join("");
-  const url = h + model + ":generateContent?key=" + encodeURIComponent(cleanKey);
-  const res = await fetch(url, {
+  const ep = ["https", "://", "generativelanguage", ".googleapis", ".com", "/v1beta/models/", model, ":generateContent?key=", encodeURIComponent(cleanKey)].join("");
+  const res = await fetch(ep, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: getSystemPrompt() }] },
-      contents: history
-    })
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: getSystemPrompt() }] }, contents: history })
   });
   const data = await res.json();
   if (!res.ok || data.error) throw new Error(data?.error?.message || ("HTTP " + res.status));
@@ -185,7 +184,7 @@ async function send() {
     try { reply = await callGemini("gemini-2.5-flash", apiKey); }
     catch (e1) { reply = await callGemini("gemini-2.0-flash", apiKey); }
     typing.remove();
-    const m = reply.match(/\[META:(\{[\s\S]*?\})\]/);
+    const m = reply.match(new RegExp("\\[META:(\\{[\\s\\S]*?\\})\\]"));
     if (m && m.at(1)) {
       try {
         const meta = JSON.parse(m.at(1));
@@ -216,4 +215,3 @@ window.onload = () => setLang("en");
 </script>
 </body>
 </html>
-
