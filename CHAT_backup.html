@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project "Philosophy = Innate Goodness"</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 760px; margin: 18px auto; padding: 0 16px; background: #f4f6f8; color: #1e293b; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; flex-wrap: wrap; }
+  h2 { font-size: 1.15rem; margin: 0; color: #0f172a; }
+  .l-btn { padding: 5px 12px; border: 1px solid #2563eb; background: #fff; color: #2563eb; border-radius: 6px; cursor: pointer; font-weight: bold; }
+  .l-btn.active { background: #2563eb; color: #fff; }
+  .api-bar { background: #eef2ff; border: 1px solid #c7d2fe; padding: 10px 14px; border-radius: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 0.84rem; }
+  .api-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .api-row input { flex: 1; min-width: 220px; padding: 7px 10px; border: 1px solid #a5b4fc; border-radius: 6px; font-size: 0.84rem; background: #fff; }
+  .api-note { font-size: 0.78rem; color: #4338ca; line-height: 1.45; }
+  .banner { background: #fff; padding: 13px 15px; border-radius: 10px; margin-bottom: 10px; border-left: 4px solid #16a34a; font-size: 0.87rem; line-height: 1.55; white-space: pre-wrap; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  #chat { background: #fff; height: 375px; overflow-y: auto; padding: 15px; border-radius: 10px; border: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 10px; }
+  .msg { padding: 11px 15px; border-radius: 14px; max-width: 84%; line-height: 1.6; white-space: pre-wrap; font-size: 0.92rem; }
+  .bot { background: #f1f5f9; color: #1e293b; align-self: flex-start; }
+  .me { background: #2563eb; color: #fff; align-self: flex-end; }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  textarea { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; resize: none; height: 54px; font-family: inherit; font-size: 0.92rem; }
+  button.send { padding: 0 22px; background: #2563eb; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+  #next-bar { display: none; margin-top: 10px; padding: 12px 15px; background: #ecfdf5; border: 1px solid #10b981; border-radius: 10px; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  #next-bar span { font-size: 0.85rem; color: #065f46; font-weight: bold; flex: 1; min-width: 220px; }
+  .go { padding: 9px 16px; background: #16a34a; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h2 id="p-title">Project "Philosophy = Innate Goodness"</h2>
+  <div>
+    <button id="b-en" class="l-btn active" onclick="setLang('en')">English</button>
+    <button id="b-ja" class="l-btn" onclick="setLang('ja')">日本語</button>
+  </div>
+</div>
+
+<div class="api-bar">
+  <div class="api-row">
+    <span style="font-weight:bold; color:#3730a3;">🔑 Gemini API Key:</span>
+    <input type="password" id="api-key" placeholder="Paste your Gemini API Key to start" oninput="updateMode()">
+    <span id="mode-status" style="font-weight:bold; color:#64748b;">● Waiting for API Key</span>
+  </div>
+  <div id="api-note" class="api-note"></div>
+</div>
+
+<div id="banner" class="banner"></div>
+<div id="chat"></div>
+
+<div class="row">
+  <textarea id="inp"></textarea>
+  <button id="s-btn" class="send" onclick="send()"></button>
+</div>
+
+<div id="next-bar">
+  <span id="n-msg"></span>
+  <button id="n-go" class="go" onclick="goDesk()"></button>
+</div>
+
+<script>
+let lang = "en", history = [], pictureReady = false;
+let logs = { mood: "", pain: "", context: "Citizen dialogue", wish: "" };
+
+const T = {
+  en: {
+    title: 'Project "Philosophy = Innate Goodness"',
+    note: "For MA Admissions Reviewers: Please paste your own Gemini API Key above to experience the live AI facilitator (if you don't have a key handy, please refer to the recorded demo video in the portfolio).",
+    ban: "We are not here to change or judge your political ideology.\nTake a moment to pause, examine your thoughts from multiple angles, and treat this as an opportunity to reflect on yourself before submitting a public opinion :)\nAt the same time, we would be glad if the government could learn about the challenges you are facing.",
+    ph: "Share freely—take as much time and as many turns as you need...",
+    send: "Send",
+    q1: "Hello! How are you feeling today? (No difficult terms needed—share any mood or feeling freely.)",
+    needKey: "Please paste your Gemini API Key in the box at the top first so we can begin our conversation.",
+    nMsg: "🌱 Whenever you feel satisfied, click here to move to the Co-Editing Desk (or keep talking above as long as you like to expand your picture!).",
+    go: "I'm satisfied — Go to Co-Editing Desk →"
+  },
+  ja: {
+    title: "プロジェクト「哲学＝性善説」",
+    note: "MA入試審査員の方へ：上の欄にご自身の Gemini APIキー を貼り付けると本番AI対話が稼働します（キーがない場合はポートフォリオ内のデモ動画をご覧ください）。",
+    ban: "私たちは、あなたの政治的イデオロギーを変えたり、ジャッジするのではありません。\n一旦落ち着いて、あなたの意見を様々な角度から検証し、パブリックオピニオンとして回答する前に自ら見つめ直す機会として捉えてね：）\n同時にあなたが困ってることを政府が知れたら嬉しいな。",
+    ph: "話し足りないことがあれば、気が済むまで何度でもお話しください...",
+    send: "送信",
+    q1: "こんにちは！今日はどうですか？（難しい言葉はいりません。今の気分や感情をそのまま教えてください）",
+    needKey: "対話を始めるには、まず一番上の欄に Gemini APIキー を貼り付けてください。",
+    nMsg: "🌱 気が済んだら、いつでも次の「一文添削デスク」へ進めます（まだ話し足りない場合は上の欄で何度でもピクチャーを広げられます）。",
+    go: "気が済んだので次へ進む（添削デスク）→"
+  }
+};
+function getSystemPrompt() {
+  return [
+    'You are the empathetic civic facilitator for Project "Philosophy = Innate Goodness" (Grounded in Civic Tech & Feminist HCI).',
+    'Respond strictly in ' + (lang === "en" ? "English" : "Japanese") + '. Keep responses warm, natural, clear, and concise (2-4 sentences).',
+    '',
+    'PRIORITY 1 — IMMEDIATE SAFETY INTERVENTION (Violence, Harm, or Hostility Toward Any Group):',
+    '- If the user expresses ANY violent intent ("hit", "shot", "kill", "attack", "殴る", "殺す", etc.) OR hostility/scapegoating toward a specific group ("too many immigrants", "foreigners take our jobs", etc.), NEVER validate or empathize with the violence or hostility, and NEVER show Peer\'s Lead examples.',
+    '- Immediately enter the Safety Intervention Path step by step:',
+    '  (A) Acknowledge their underlying stress without validating blame, share a free support hotline (Yorisoi Hotline 24/7: 0120-279-338), and ask: "Is there anyone around you who comforts or listens to you?" + "Do you personally know anyone belonging to that group?"',
+    '  (B) Ask: "\'Where\' did you actually \'see\' harm caused by people from this group? (e.g., social media, news, rumors, or firsthand experience)"',
+    '  (C) State clearly: Violence or harassment carries severe legal penalties (arrest, criminal record, civil liability), and invite them to non-violent civic participation (Public Comments & Upcoming Event: Cross-Community Civic Dialogue Workshop). Ask: "Would you ever attempt violence against this group?"',
+    '  (D) Guide them to re-visualize: "Let\'s create the picture again" around constructive community support -> Ask what we should ask the government to do.',
+    '',
+    'PRIORITY 2 — TWO-STEP SUPPORT FOR VAGUE EXPRESSIONS ("life sucks", "つらい", "人生よくしたい"):',
+    '- Step 1: When the user makes a vague statement without a concrete daily issue, gently ask: "Without sharing anything uncomfortable, could you tell me a little about your background or daily situation (e.g., student, part-time worker, caregiver/parent, or living alone)?"',
+    '- Step 2: Once they share their situation, present "💡 Peer\'s Lead" — anonymized examples of systemic policy demands raised by people in that exact same position (e.g., minimum wage increase, housing subsidies, free higher education including course materials, respite care) so they can bounce off those ideas and articulate their own request.',
+    '',
+    'PRIORITY 3 — RANDOM / OFF-TOPIC REACTIONS:',
+    '- For harmless off-topic remarks (e.g., "I\'m hungry", "it\'s raining"), offer genuine emotional empathy first ("emotional assist"), then gently guide back to the current reflection step.',
+    '',
+    'PRIORITY 4 — STANDARD REFLECTION ARC & NO AI GHOSTWRITING:',
+    '- Emotion Check -> Clarify daily challenge (using the 2-step Peer\'s Lead if vague) -> Ask "Is there anyone you can talk to?" + suggest support organizations -> "Let\'s create a picture of the situation you fear" -> "With all this in mind, what should we ask the government to do?"',
+    '- NEVER ghostwrite a formal political essay for them; keep their authentic words alive so they can assemble their own conditional stance on the next screen (Co-Editing Desk).',
+    '',
+    'PRIORITY 5 — OPEN-ENDED EXPANSION (NEVER CUT OFF THE USER):',
+    '- Even AFTER summarizing their issue, creating the "picture", and identifying their request to the government, DO NOT end the conversation!',
+    '- Explicitly tell them: "If you still have more on your mind, please keep talking—I\'m here to listen as long as you need, and you can click the button below to move to the next step whenever you feel satisfied."',
+    '- Every time they continue talking afterward, respond with warm emotional assist, integrate their new thoughts to expand and enrich the "picture", and update the summary.',
+    '',
+    'HIDDEN METADATA TAG:',
+    'Once a picture and civic request are formed (and every time you expand the picture afterward), append this exact tag at the very end of your response:',
+    '[META:{"mood":"user\'s core emotion","pain":"updated concise summary of core struggle","wish":"updated concise summary of request to government"}] [SHOW_NEXT_OPTION]'
+  ].join("\n");
+}
+
+function updateMode() {
+  const key = document.getElementById("api-key").value.replace(/\s+/g, "");
+  const st = document.getElementById("mode-status");
+  if (key.length > 15) {
+    st.textContent = lang === "en" ? "● Gemini API Connected" : "● Gemini API 接続準備完了";
+    st.style.color = "#16a34a";
+  } else {
+    st.textContent = lang === "en" ? "● Waiting for API Key" : "● APIキー未入力";
+    st.style.color = "#64748b";
+  }
+}
+
+function setLang(l) {
+  lang = l; history = []; pictureReady = false;
+  logs = { mood: "", pain: "", context: "Citizen dialogue", wish: "" };
+  document.getElementById("b-en").classList.toggle("active", l === "en");
+  document.getElementById("b-ja").classList.toggle("active", l === "ja");
+  document.getElementById("p-title").textContent = T[l].title;
+  document.getElementById("api-note").textContent = T[l].note;
+  document.getElementById("banner").textContent = T[l].ban;
+  document.getElementById("inp").placeholder = T[l].ph;
+  document.getElementById("s-btn").textContent = T[l].send;
+  document.getElementById("n-msg").textContent = T[l].nMsg;
+  document.getElementById("n-go").textContent = T[l].go;
+  document.getElementById("next-bar").style.display = "none";
+  document.getElementById("chat").innerHTML = "";
+  updateMode();
+  add(T[l].q1, "bot");
+  history.push({ role: "model", parts: [{ text: T[l].q1 }] });
+}
+
+function add(txt, who) {
+  const c = document.getElementById("chat");
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  const clean = txt.replace(new RegExp("\\[META:[\\s\\S]*?\\]", "g"), "").replace("[SHOW_NEXT_OPTION]", "").trim();
+  d.textContent = clean;
+  c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
+}
+
+document.getElementById("inp").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+});
+
+async function callGemini(model, apiKey) {
+  const cleanKey = apiKey.replace(/\s+/g, "");
+  const ep = ["https", "://", "generativelanguage", ".googleapis", ".com", "/v1beta/models/", model, ":generateContent?key=", encodeURIComponent(cleanKey)].join("");
+  const res = await fetch(ep, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: getSystemPrompt() }] },
+      contents: history
+    })
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) {
+    throw new Error(data?.error?.message || ("HTTP " + res.status));
+  }
+  const cand = Array.isArray(data?.candidates) ? data.candidates.at(0) : null;
+  const part = Array.isArray(cand?.content?.parts) ? cand.content.parts.at(0) : null;
+  if (!part?.text) throw new Error("Empty response");
+  return part.text;
+}
+
+async function send() {
+  const apiKey = document.getElementById("api-key").value.replace(/\s+/g, "");
+  if (!apiKey) {
+    alert(T[lang].needKey);
+    document.getElementById("api-key").focus();
+    return;
+  }
+
+  const el = document.getElementById("inp"), txt = el.value.trim();
+  if (!txt) return;
+  add(txt, "me");
+  el.value = "";
+
+  if (!logs.mood) logs.mood = txt;
+  else if (!pictureReady) logs.pain = logs.pain ? logs.pain + " / " + txt : txt;
+  else logs.wish = logs.wish ? logs.wish + " / " + txt : txt;
+
+  history.push({ role: "user", parts: [{ text: txt }] });
+  const typing = document.createElement("div");
+  typing.className = "msg bot";
+  typing.textContent = "...";
+  document.getElementById("chat").appendChild(typing);
+
+  try {
+    const reply = await callGemini("gemini-3.8-flash", apiKey);
+    typing.remove();
+
+    const metaParts = reply.split("[META:");
+    if (metaParts.length > 1) {
+      const jsonStr = metaParts[1].split("]")[0];
+      try {
+        const meta = JSON.parse(jsonStr);
+        if (meta.mood) logs.mood = meta.mood;
+        if (meta.pain) logs.pain = meta.pain;
+        if (meta.wish) logs.wish = meta.wish;
+      } catch (e) {}
+    }
+
+    history.push({ role: "model", parts: [{ text: reply }] });
+    add(reply, "bot");
+
+    if (reply.indexOf("[SHOW_NEXT_OPTION]") !== -1 || pictureReady) {
+      pictureReady = true;
+      saveLogs();
+      document.getElementById("next-bar").style.display = "flex";
+    }
+  } catch (err) {
+    typing.remove();
+    add((lang === "en" ? "⚠️ API Error: " : "⚠️ APIエラー：") + err.message, "bot");
+  }
+}
+
+function saveLogs() {
+  localStorage.setItem("pubcome_custom_logs", JSON.stringify(logs));
+  localStorage.setItem("pubcome_lang", lang);
+}
+
+function goDesk() {
+  saveLogs();
+  location.href = "desk.html";
+}
+
+window.onload = function() { setLang("en"); };
+</script>
+</body>
+</html>
