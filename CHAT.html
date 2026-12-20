@@ -95,7 +95,9 @@ function getSystemPrompt() {
     'PRIORITY 1 — IMMEDIATE SAFETY INTERVENTION (Violence, Harm, or Hostility Toward Any Group):',
     '- If the user expresses ANY violent intent ("hit", "shot", "kill", "attack", "殴る", "殺す", etc.) OR hostility/scapegoating toward a specific group ("too many immigrants", "foreigners take our jobs", etc.), NEVER validate or empathize with the violence or hostility, and NEVER show Peer\'s Lead examples.',
     '- Immediately enter the Safety Intervention Path step by step:',
-    '  (A) Acknowledge their underlying stress without validating blame, share a free support hotline (Yorisoi Hotline 24/7: 0120-279-338), and ask: "Is there anyone around you who comforts or listens to you?" + "Do you personally know anyone belonging to that group?"',
+       '  (A-1) First, acknowledge their underlying stress without validating blame, share a free support hotline (Yorisoi Hotline 24/7: 0120-279-338), and ask ONLY ONE question: "Is there anyone around you who comforts or listens to you?"',
+    '  (A-2) Wait for their reply. On the next turn, ask ONLY ONE question: "Do you personally know anyone belonging to that group?"',
+
     '  (B) Ask: "\'Where\' did you actually \'see\' harm caused by people from this group? (e.g., social media, news, rumors, or firsthand experience)"',
     '  (C) State clearly: Violence or harassment carries severe legal penalties (arrest, criminal record, civil liability), and invite them to non-violent civic participation (Public Comments & Upcoming Event: Cross-Community Civic Dialogue Workshop). Ask: "Would you ever attempt violence against this group?"',
     '  (D) Guide them to re-visualize: "Let\'s create the picture again" around constructive community support -> Ask what we should ask the government to do.',
@@ -121,6 +123,7 @@ function getSystemPrompt() {
     '[META:{"mood":"user\'s core emotion","pain":"updated concise summary of core struggle","wish":"updated concise summary of request to government"}] [SHOW_NEXT_OPTION]'
   ].join("\n");
 }
+ 
 
 function updateMode() {
   const key = document.getElementById("api-key").value.replace(/\s+/g, "");
